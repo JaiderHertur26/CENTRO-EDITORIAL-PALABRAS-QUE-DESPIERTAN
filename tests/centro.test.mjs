@@ -109,7 +109,7 @@ test("Los mensajes previstos en web, aún no programados en Meta, tienen calenda
  const pack=read("components/MetaPack.tsx");
  assert.match(calendar,/const awaitingMeta=/);
  assert.match(calendar,/getTime\(\)\+300000/);
- assert.match(calendar,/todavía no programado en Meta/);
+ assert.match(calendar,/sin programación Meta registrada en el Centro/);
  assert.match(pack,/aún sin programar en redes/);
 });
 
@@ -423,10 +423,24 @@ test("Calendario consulta Meta de forma autenticada y muestra conciliación sin 
  assert.match(calendar,/new Date\(m.social_scheduled_at\).getTime\(\)>Date.now\(\)/);
  assert.match(component,/scheduled=1/);
  assert.match(component,/Coincidencia|coinciden|coincide|CONFLICTO/);
- assert.match(component,/Instagram: Meta Graph no ofrece en esta conexión una lista equivalente/);
- assert.match(component,/No se pudo verificar la programación/);
+ assert.match(component,/Instagram y las historias requieren conciliación independiente/);
+ assert.match(component,/No se pudo verificar el calendario externo/);
  assert.match(component,/Meta Business Suite/);
  assert.match(proxy,/verifyEditor\(\)/);
  assert.match(proxy,/args.set\("scheduled","1"\)/);
  assert.doesNotMatch(component,/fetch\([^\n]*method:"POST"/);
+});
+
+test("Si Facebook Graph devuelve cero, la pantalla no afirma que las reservas en Business Suite hayan desaparecido",()=>{
+ const component=read("components/MetaReconciliation.tsx");
+ const calendar=read("app/calendario/page.tsx");
+ assert.match(component,/status:"ok"\|"empty"\|"unavailable"/);
+ assert.match(component,/La API devolvió cero; NO se han comprobado como ausentes/);
+ assert.match(component,/Sin comprobante de Meta en esta consulta/);
+ assert.match(component,/No publiques, reprogrames ni canceles duplicados/);
+ assert.match(component,/Meta Business Suite/);
+ assert.match(calendar,/Fecha registrada como programada en el Centro/);
+ assert.match(calendar,/sin comprobante externo confirmado/);
+ assert.doesNotMatch(calendar,/Programación externa registrada/);
+ assert.doesNotMatch(component,/No localizado en esta consulta de Meta/);
 });
