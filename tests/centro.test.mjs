@@ -157,8 +157,8 @@ test("Integraciones Meta: el paso inicial es privado, no publica contenido y con
  assert.match(page,/facebook\.com\/PalabrasQueDespiertan01/);
  assert.match(page,/instagram\.com\/palabrasquedespiertan/);
  assert.match(page,/developers\.facebook\.com\/apps/);
- assert.match(page,/Publicación automática inactiva/);
- assert.match(page,/no crea publicaciones en redes/);
+ assert.match(page,/Publicación automática editorial activa/);
+ assert.match(page,/esta pantalla es de lectura y no genera envíos/);
  assert.match(shell,/href:"\/integraciones"/);
  assert.match(state,/automaticPublishingEnabled:false/);
  assert.match(state,/permissionsVerified:false/);
@@ -208,7 +208,7 @@ test("Integraciones Meta refleja la autorización real y separa permisos de iden
  assert.match(page,/authorization\.username==="palabrasquedespiertan"/);
  assert.match(page,/hasAccess\?facebookGranted\?facebookVerified\?/);
  assert.match(page,/Facebook: pendiente/);
- assert.match(page,/Publicación automática inactiva/);
+ assert.match(page,/Publicación automática editorial activa/);
  assert.match(page,/Meta no respondió a la verificación de identidad/);
  assert.match(oauth,/X-PQD-Meta-App-Authorization/);
  assert.match(oauth,/verifiedAccount:status\.verifiedAccount===true/);
@@ -252,7 +252,7 @@ test("Integraciones refleja los recibos reales de TEST-001 sin confundir feed, h
  assert.match(panel,/facebookCanPost\?allTestPublished\?/);
  assert.match(panel,/4 de 4 destinos publicados/);
  assert.match(panel,/allTestPublished=bothFeedsPublished&&bothStoriesPublished/);
- assert.match(panel,/Publicación automática inactiva/);
+ assert.match(panel,/Publicación automática editorial activa/);
  assert.doesNotMatch(panel,/El siguiente paso será integrar Facebook/);
 });
 
@@ -281,7 +281,7 @@ test("Editor privado de Facebook, Instagram, feeds e historias funciona sin publ
  assert.match(editor,/Guardar borrador privado/);
  assert.match(editor,/TEST-001/);
  assert.match(editor,/instagramAccountType==="BUSINESS"/);
- assert.match(editor,/Las fechas son objetivos editoriales|programación automática permanece desactivada/);
+ assert.match(editor,/Las fechas de este editor de borradores no activan el programador/);
  assert.match(editor,/contentApproved:false/);
  assert.match(editor,/X-PQD-Expected-Revision/);
  assert.match(editor,/Consulta el registro de envíos/);
@@ -347,7 +347,7 @@ test("Cuatro destinos Meta con historias condicionadas y sin cron activo",()=>{
  assert.match(src,/FACEBOOK_STORY_BUSINESS_PERMISSION_REQUIRED/);
  assert.match(src,/readiness\?\.channels\[channel\]\?\.ready/);
  assert.match(src,/window.confirm/);
- assert.match(page,/programación automática continúa desactivada/);
+ assert.match(page,/publicación automática de mensajes y artículos aprobados/);
  assert.doesNotMatch(src,/setInterval|setTimeout\(.*publishTest|crons\//);
 });
 
@@ -410,7 +410,7 @@ test("Integraciones registra cuatro destinos y no vuelve a informar historias pe
  assert.match(panel,/Instagram · Historia/);
  assert.match(panel,/Facebook · Historia/);
  assert.match(panel,/testReceipts\.deliveries\.instagram_story\.metaPostId/);
- assert.match(panel,/Programación automática:\<\/strong\> desactivada/);
+ assert.match(panel,/Programación automática:\<\/strong\>/);
  assert.doesNotMatch(panel,/No hay historias publicadas de TEST-001/);
 });
 

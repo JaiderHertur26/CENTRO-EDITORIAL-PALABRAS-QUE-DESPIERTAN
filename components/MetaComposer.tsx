@@ -300,7 +300,7 @@ export function MetaComposer({instagramAccountType,autoOpenTest=false}:{instagra
     <p>El feed de ambas redes ya tiene recibos; no debe volver a enviarse. La imagen vertical está guardada. Las historias necesitan aprobación propia y verificación de permisos antes de cualquier envío.</p>
    </div></div>
    <div className="meta-publisher-pad">
-    <p>Imagen vertical: {draft.media.story?.width===1080&&draft.media.story?.height===1920?"1080 × 1920 guardada":"revisar archivo"} · Aprobación: {storyApprovalStored?"guardada":draft.storyApproved?"marcada SIN guardar":"pendiente"} · Publicación automática: desactivada</p>
+    <p>Imagen vertical: {draft.media.story?.width===1080&&draft.media.story?.height===1920?"1080 × 1920 guardada":"revisar archivo"} · Aprobación: {storyApprovalStored?"guardada":draft.storyApproved?"marcada SIN guardar":"pendiente"} · Publicación TEST-001: manual, sin nuevos envíos</p>
     <div className="meta-publisher-actions">
      <button type="button" onClick={()=>document.getElementById("meta-story-approval")?.scrollIntoView({behavior:"smooth",block:"center"})}>Ir a aprobación de historias</button>
      <button type="button" disabled={!revision||checking} onClick={()=>void refreshReadiness()}>{checking?"Comprobando…":"Comprobar permisos sin publicar"}</button>
@@ -309,7 +309,7 @@ export function MetaComposer({instagramAccountType,autoOpenTest=false}:{instagra
   </section>}
   <section className="meta-publisher-alert"><ShieldCheck size={20}/><div>
    <strong>Preparación editorial · envío real solo con confirmación expresa</strong>
-   <p>Guardar un borrador o indicar una fecha no crea publicaciones ni historias en Meta. Solo TEST-001 podrá enviarse manualmente tras una segunda confirmación por cada red. La programación automática permanece desactivada.</p>
+   <p>Guardar un borrador o indicar una fecha no crea publicaciones ni historias en Meta. Solo TEST-001 usa este procedimiento manual. Los mensajes y artículos aprobados se publican mediante el programador independiente del Calendario.</p>
   </div></section>
   <div className="meta-publisher-actions">
    <button type="button" onClick={newOne}><Plus size={16}/> Nuevo borrador</button>
@@ -342,7 +342,7 @@ export function MetaComposer({instagramAccountType,autoOpenTest=false}:{instagra
      </div>
     </section>
     <section className="section-card">
-     <div className="section-card-header"><div><p className="kicker">SELECCIÓN INDEPENDIENTE</p><h2>Destinos de publicación</h2><p>Configura textos y fechas diferentes. Por ahora las fechas no activan un envío automático.</p></div></div>
+     <div className="section-card-header"><div><p className="kicker">SELECCIÓN INDEPENDIENTE</p><h2>Destinos de publicación</h2><p>Configura textos y fechas diferentes. Las fechas de este editor de borradores no activan el programador de artículos y mensajes de la revista.</p></div></div>
      <div className="meta-publisher-channels">
       {channels.map(c=>{
        const current=draft.channels[c.key],isStory=c.slot==="story";
@@ -404,7 +404,7 @@ export function MetaComposer({instagramAccountType,autoOpenTest=false}:{instagra
     {draft.reference==="TEST-001"&&<section className="section-card">
      <div className="section-card-header"><div>
       <p className="kicker">PRUEBA REAL · DOBLE CONFIRMACIÓN</p><h2>Enviar TEST-001 a Meta</h2>
-      <p>Publicaciones de feed e historias de TEST-001 independientes. Las historias requieren imagen vertical y aprobación específica; Instagram debe ser Business y Facebook requiere los permisos adecuados. La programación automática continúa desactivada.</p>
+      <p>Publicaciones de feed e historias de TEST-001 independientes. Las historias requieren imagen vertical y aprobación específica; Instagram debe ser Business y Facebook requiere los permisos adecuados. La automatización editorial funciona separadamente para artículos y mensajes aprobados; TEST-001 conserva su control manual.</p>
      </div></div>
      <div className="meta-publisher-pad">
       <p className="meta-publisher-help">Feed: {feedApprovalStored?"aprobado y guardado":"pendiente"}. Historias: {storyApprovalStored?"aprobadas y guardadas":draft.storyApproved?"marcadas, falta GUARDAR":"pendientes de aprobación propia"}. Ninguno de estos estados implica autorización para enviar; la publicación será visible públicamente en la red elegida.</p>

@@ -6,6 +6,7 @@ import {metaIntegrationStatus,verifyMetaAppCredentials} from "@/lib/meta-connect
 import {metaVaultStatus} from "@/lib/meta-oauth";
 import {metaPublishBridge} from "@/lib/meta-drafts-bridge";
 type MetaReceiptResponse={deliveries?:Record<string,{status?:string;metaPostId?:string|null;permalink?:string|null}|null>};
+type MetaAutoResponse={automation?:{enabled?:boolean;automaticCandidates?:number;externallyDeclared?:number}};
 
 function safeSocialUrl(value:string|undefined|null,host:"facebook.com"|"instagram.com"){
  if(!value)return null;
@@ -23,6 +24,10 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
   new URLSearchParams({id:"8077d038-98eb-4729-abe5-425a26267460"}))
   .then(async r=>r.ok?await r.json() as MetaReceiptResponse:null)
   .catch(()=>null);
+ const automation=await metaPublishBridge("GET",
+  new URLSearchParams({id:"8077d038-98eb-4729-abe5-425a26267460",auto:"1"}))
+  .then(async r=>r.ok?await r.json() as MetaAutoResponse:null).catch(()=>null);
+ const autoActive=automation?.automation?.enabled===true;
  const facebookTestPublished=testReceipts?.deliveries?.facebook_feed?.status==="published";
  const instagramTestPublished=testReceipts?.deliveries?.instagram_feed?.status==="published";
  const bothFeedsPublished=facebookTestPublished&&instagramTestPublished;
@@ -64,7 +69,7 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
   <div className="page-heading">
    <p className="kicker">CONECTORES OFICIALES · META GRAPH API</p>
    <h1>Una revista. <em>Dos redes sociales.</em></h1>
-   <p>Conexión oficial de Instagram y Facebook, con autorización individual y publicación automática desactivada hasta completar todas las verificaciones.</p>
+   <p>Conexión oficial de Instagram y Facebook. Los envíos editoriales automáticos se supervisan en el Calendario; la prueba TEST-001 conserva un flujo manual independiente.</p>
   </div>
   <section className="section-card meta-connect-section">
    <div className="section-card-header"><div>
@@ -95,7 +100,7 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
      {hasAccess&&!facebookGranted&&<p><strong>Permisos de Facebook por incorporar al token:</strong> {facebookMissing.join(" · ")}. Ya se añadieron a la configuración de Meta, pero necesitas renovar el consentimiento para concederlos.</p>}
      {facebookGranted&&<p><strong>Facebook:</strong> {facebookDescription}{facebookVerified&&authorization.facebookPageId&&" Identificador verificado: "+authorization.facebookPageId+"."}</p>}
      {authorization.connected&&authorization.expiresAt&&authorization.expiresAt>0&&<p><strong>Vencimiento registrado:</strong> {new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"long"}).format(new Date(authorization.expiresAt*1000))}.</p>}
-     {confirmed&&<p><strong>Cuenta confirmada:</strong> @{authorization.username}. {facebookCanPost?allTestPublished?"Los cuatro destinos de TEST-001 están publicados y confirmados por Meta. La programación automática requiere una activación y conciliación independientes.":bothFeedsPublished?"Los dos feeds de TEST-001 están publicados y confirmados en Meta. Las historias se comprueban por separado.":"Facebook también está identificado y autorizado para crear contenido. El siguiente paso es comprobar el resultado real de cada canal en el registro privado.":facebookVerified?"La fanpage está identificada; faltan comprobar todas sus capacidades de publicación.":"La identidad y capacidad de la fanpage todavía deben comprobarse."}</p>}
+     {confirmed&&<p><strong>Cuenta confirmada:</strong> @{authorization.username}. {facebookCanPost?allTestPublished?"Los cuatro destinos de TEST-001 están confirmados. La automatización editorial tiene controles independientes de calendario y duplicación.":bothFeedsPublished?"Los dos feeds de TEST-001 están publicados y confirmados en Meta. Las historias se comprueban por separado.":"Facebook también está identificado y autorizado para crear contenido. El siguiente paso es comprobar el resultado real de cada canal en el registro privado.":facebookVerified?"La fanpage está identificada; faltan comprobar todas sus capacidades de publicación.":"La identidad y capacidad de la fanpage todavía deben comprobarse."}</p>}
      {authorization.ready&&credentials==="verified"&&(!authorization.connected||expired||(hasAccess&&!facebookGranted))&&<form method="POST" action="/api/meta/connect">
        <button type="submit" className="gold-button">{expired?"Renovar autorización de Meta":hasAccess?"Actualizar permisos de Instagram y Facebook":"Autorizar Instagram con Meta"}</button>
      </form>}
@@ -106,7 +111,7 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
    <div className="section-card-header">
     <div><p className="kicker">ESTADO DE CONEXIÓN</p><h2>Facebook e Instagram</h2>
      <p>{credentials==="verified"?"Aplicación validada por Meta. La autorización de cada red se verifica por separado.":state.reason}</p></div>
-    <span className="meta-connect-pending"><LockKeyhole size={15}/> Publicación automática inactiva</span>
+    <span className="meta-connect-pending"><LockKeyhole size={15}/> {autoActive?"Publicación automática editorial activa":"Estado automático no confirmado"}</span>
    </div>
    <div className="meta-connect-accounts">
     <div><Facebook size={24}/><div><strong>Facebook · Fanpage</strong>
@@ -130,7 +135,7 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
     {instagramPostLink&&<p><strong>Instagram:</strong> <a href={instagramPostLink} target="_blank" rel="noopener noreferrer">Ver publicación confirmada <ExternalLink size={13}/></a></p>}
     <p><strong>Facebook · Historia:</strong> {facebookStoryPublished?"Publicada y confirmada por Meta.":"Pendiente de comprobación."} {facebookStoryPublished&&testReceipts?.deliveries?.facebook_story?.metaPostId&&"ID: "+testReceipts.deliveries.facebook_story.metaPostId} {facebookStoryLink&&<a href={facebookStoryLink} target="_blank" rel="noopener noreferrer">Ver historia <ExternalLink size={13}/></a>}</p>
     <p><strong>Instagram · Historia:</strong> {instagramStoryPublished?"Publicada y confirmada por Meta.":"Pendiente de comprobación."} {instagramStoryPublished&&testReceipts?.deliveries?.instagram_story?.metaPostId&&"ID: "+testReceipts.deliveries.instagram_story.metaPostId} {instagramStoryLink&&<a href={instagramStoryLink} target="_blank" rel="noopener noreferrer">Ver historia <ExternalLink size={13}/></a>}</p>
-    <p><strong>Programación automática:</strong> desactivada para prevenir duplicaciones con Meta Business Suite.</p>
+    <p><strong>Programación automática:</strong> {autoActive?"ACTIVA para mensajes y artículos aprobados sin programación externa registrada. Las fechas ya anotadas en Meta quedan excluidas.":"No pudo confirmarse desde esta sesión; consulta el Calendario."}</p>
     <p><Link href="/publicar?test=1" className="gold-button">{allTestPublished?"Ver los cuatro recibos de TEST-001":"Revisar historias y permisos"}</Link></p>
    </div>
   </section>}
@@ -151,12 +156,12 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
      <p>{hasAccess?"Consentimiento de Instagram recibido y cifrado. "+(confirmed?"Su identidad ha sido confirmada.":"Falta confirmar su identidad mediante Meta.")+" "+(facebookVerified?facebookTestPublished?"La fanpage oficial está identificada y TEST-001 Feed ya está publicado.":"La fanpage oficial también quedó identificada. Falta la prueba de publicación.":facebookGranted?"Los permisos de Facebook ya fueron concedidos; su identidad está por verificar.":"Facebook todavía no concedió todos sus permisos."):"Pendiente del consentimiento de Instagram y Facebook."}</p></div>
      <span className="meta-connect-state">{allTestPublished?"4 de 4 destinos publicados":bothFeedsPublished?"Ambos feeds publicados · historias por comprobar":confirmed?facebookVerified?"Ambas cuentas identificadas · prueba pendiente":facebookGranted?"Instagram verificada · página pendiente":"Instagram verificada · Facebook pendiente":hasAccess?facebookGranted?"Permisos de ambas redes · cuentas por verificar":"Instagram autorizada · permisos de Facebook pendientes":"Pendiente"}</span></li>
     <li><span>04</span><div><strong>Prueba controlada y calendario</strong>
-     <p>{allTestPublished?"TEST-001 publicó los cuatro destinos con identificadores oficiales y bloqueo de duplicados. La siguiente etapa independiente es conciliar la programación ya existente antes de habilitar automatizaciones.":bothFeedsPublished?"Los feeds de TEST-001 están confirmados. Las historias deben verificarse de forma independiente antes de programar contenidos adicionales.":"Antes de habilitar envíos adicionales: verificar ambas identidades y roles, aprobar una prueba de publicación, comprobar su identificador real y evitar duplicaciones con las publicaciones programadas."}</p></div>
-     <span className="meta-connect-state">{allTestPublished?"Prueba 4/4 completada · programación pendiente":bothFeedsPublished?"Feeds completados · historias por comprobar":facebookCanPost&&confirmed?"Preparada · aprobación de prueba pendiente":"Pendiente"}</span></li>
+     <p>{allTestPublished?"TEST-001 publicó los cuatro destinos con identificadores oficiales y bloqueo de duplicados. El publicador automático de artículos y mensajes se supervisa separadamente en el Calendario.":bothFeedsPublished?"Los feeds de TEST-001 están confirmados. Las historias deben verificarse de forma independiente antes de programar contenidos adicionales.":"Antes de habilitar envíos adicionales: verificar ambas identidades y roles, aprobar una prueba de publicación, comprobar su identificador real y evitar duplicaciones con las publicaciones programadas."}</p></div>
+     <span className="meta-connect-state">{allTestPublished?autoActive?"Prueba 4/4 · publicación automática activa":"Prueba 4/4 · consultar estado automático":bothFeedsPublished?"Feeds completados · historias por comprobar":facebookCanPost&&confirmed?"Preparada · aprobación de prueba pendiente":"Pendiente"}</span></li>
    </ol>
   </section>
   <div className="meta-connect-warning"><ShieldCheck size={19}/>
-   <p><strong>Regla de seguridad:</strong> este panel no modifica los calendarios existentes, no crea publicaciones en redes y no presume que una fecha editorial equivale a una publicación confirmada en Meta. Facebook e Instagram continuarán gestionándose como hasta ahora hasta finalizar la conexión.</p></div>
+   <p><strong>Regla de seguridad:</strong> esta pantalla es de lectura y no genera envíos. El ejecutor programado de artículos y mensajes funciona por separado y excluye las publicaciones con reserva externa anotada. Una fecha editorial no constituye un comprobante de Meta.</p></div>
   {confirmed&&facebookCanPost&&<section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">SIGUIENTE ETAPA · SIN ENVÍO REAL</p><h2>Simulación técnica de publicación</h2><p>Comprueba permisos, identidades, roles y vigencia de ambos canales. No publica contenido ni modifica la agenda.</p></div></div><div className="meta-connect-redirect"><p><Link href="/integraciones/simulacion" className="gold-button">Ejecutar simulación segura</Link></p></div></section>}
   <p className="meta-connect-links"><Link href="/calendario"><CalendarClock size={15}/> Ver el calendario actual</Link>
    <Link href="/enlaces"><Cable size={15}/> Consultar enlaces para redes</Link></p>
