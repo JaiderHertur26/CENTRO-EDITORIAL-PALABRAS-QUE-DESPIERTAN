@@ -455,8 +455,19 @@ test("Publicador automático muestra activación, próximos envíos y exclusión
  assert.match(status,/externallyDeclared/);
  assert.match(status,/automaticCandidates/);
  assert.match(status,/Necesita revisión/);
- assert.match(status,/El horario de Meta puede variar hasta 15 minutos/);
+ assert.match(status,/el horario exacto puede variar hasta 15 minutos/);
  assert.match(proxy,/verifyEditor\(\)/);
  assert.match(proxy,/args\.set\("auto","1"\)/);
  assert.doesNotMatch(status,/method:"POST"/);
+});
+
+test("Historias de los 12 feeds externos y de los 30 automáticos quedan visibles en el Centro",()=>{
+ const panel=read("components/MetaAutomationStatus.tsx");
+ assert.match(panel,/storyPlans:number;externalStoryPlans:number/);
+ assert.match(panel,/\(value.storyPlans\|\|0\)\*2/);
+ assert.match(panel,/value.externalStoryPlans/);
+ assert.match(panel,/receipt.state==="scheduled"\?"Historia programada en el Centro"/);
+ assert.match(panel,/receipt.state==="external_schedule_recorded"/);
+ assert.match(panel,/receipt.scheduledAt&&/);
+ assert.match(panel,/únicamente si Meta confirma el feed correspondiente/);
 });
