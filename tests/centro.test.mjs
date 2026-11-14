@@ -444,3 +444,19 @@ test("Si Facebook Graph devuelve cero, la pantalla no afirma que las reservas en
  assert.doesNotMatch(calendar,/Programación externa registrada/);
  assert.doesNotMatch(component,/No localizado en esta consulta de Meta/);
 });
+
+test("Publicador automático muestra activación, próximos envíos y exclusión de duplicados",()=>{
+ const page=read("app/calendario/page.tsx");
+ const status=read("components/MetaAutomationStatus.tsx");
+ const proxy=read("app/api/meta/publicar/route.ts");
+ assert.match(page,/MetaAutomationStatus/);
+ assert.match(status,/Publicador automático · Facebook e Instagram/);
+ assert.match(status,/auto=1/);
+ assert.match(status,/externallyDeclared/);
+ assert.match(status,/automaticCandidates/);
+ assert.match(status,/Necesita revisión/);
+ assert.match(status,/El horario de Meta puede variar hasta 15 minutos/);
+ assert.match(proxy,/verifyEditor\(\)/);
+ assert.match(proxy,/args\.set\("auto","1"\)/);
+ assert.doesNotMatch(status,/method:"POST"/);
+});

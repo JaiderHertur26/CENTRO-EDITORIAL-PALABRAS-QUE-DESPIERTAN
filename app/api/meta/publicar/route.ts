@@ -11,6 +11,7 @@ export async function GET(req:NextRequest){
  const args=new URLSearchParams({id});
  if(req.nextUrl.searchParams.get("preflight")==="1")args.set("preflight","1");
  if(req.nextUrl.searchParams.get("scheduled")==="1")args.set("scheduled","1");
+ if(req.nextUrl.searchParams.get("auto")==="1")args.set("auto","1");
  try{
   const upstream=await metaPublishBridge("GET",args);
   return reply(await upstream.json(),upstream.status);

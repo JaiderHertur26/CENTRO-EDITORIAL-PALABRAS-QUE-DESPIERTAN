@@ -2,6 +2,7 @@ import {Shell} from "@/components/Shell";
 import {requireEditor} from "@/lib/access";
 import {itemsList,visibleNow} from "@/lib/data";
 import {MetaReconciliation} from "@/components/MetaReconciliation";
+import {MetaAutomationStatus} from "@/components/MetaAutomationStatus";
 
 export const dynamic="force-dynamic";
 const dateCO=(s:string|null)=>s?new Date(s).toLocaleString("es-CO",{dateStyle:"full",timeStyle:"short",timeZone:"America/Bogota"}):"Sin fecha";
@@ -21,6 +22,7 @@ export default async function Calendario(){
     {awaitingMeta.map(m=><div className="calendar-item" key={m.code}><span className="calendar-day">{metaTarget(m.scheduled_at)?new Date(metaTarget(m.scheduled_at)!).toLocaleDateString("es-CO",{day:"2-digit",month:"short",timeZone:"America/Bogota"}):"—"}</span><div><span className="item-code">{m.code}</span><h3>{m.title}</h3><p>{dateCO(metaTarget(m.scheduled_at))} · Fecha objetivo; <strong>sin programación Meta registrada en el Centro</strong></p><p>Historia prevista: 15 minutos después de la publicación principal.</p></div></div>)}
     <div className="source-note">Las fechas del Centro no constituyen recibos de Meta. La ausencia de una fecha registrada tampoco demuestra que no exista una reserva en Business Suite. Antes de cualquier nuevo envío, contrastar por red y destino. La revista mantiene su publicación cinco minutos antes.</div>
   </section></div>
+  <MetaAutomationStatus/>
   <MetaReconciliation planned={plannedSocial.map(m=>({code:m.code,title:m.title,socialAt:m.social_scheduled_at!,socialState:m.social_state}))}/>
  </Shell>;
 }
