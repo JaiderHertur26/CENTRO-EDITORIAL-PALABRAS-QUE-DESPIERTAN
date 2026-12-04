@@ -471,3 +471,14 @@ test("Historias de los 12 feeds externos y de los 30 automáticos quedan visible
  assert.match(panel,/receipt.scheduledAt&&/);
  assert.match(panel,/únicamente si Meta confirma el feed correspondiente/);
 });
+
+test("PATCH editorial respeta los campos de la RPC autenticada y las portadas de artículos",()=>{
+ const route=read("app/api/items/route.ts").split("export async function POST")[0];
+ const sql=read("database/005_editorial_session_rpc.sql");
+ assert.doesNotMatch(route,/patch\.updated_by\s*=/);
+ assert.doesNotMatch(route,/patch\.published_at\s*=/);
+ assert.match(route,/identidad\|mensajes\|articulos/);
+ assert.match(route,/await verifyEditor\(\)/);
+ assert.match(route,/user\.email\?\.toLowerCase\(\)/);
+ assert.match(sql,/auth\.uid\(\)/);
+});

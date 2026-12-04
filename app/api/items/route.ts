@@ -44,19 +44,19 @@ export async function PATCH(req:NextRequest){
  const patch=pick(data);
  const approving=data.confirmApproval===true&&current.approved_by_author===false;
  if(approving){
+  if(user.email?.toLowerCase()!=="pquedespiertan@gmail.com")return err("Solo la dirección editorial puede aprobar documentos del autor.",403);
   if(String(patch.body??current.body??"").trim().length<20)return err("Completa el contenido antes de confirmar su aprobación.");
   patch.approved_by_author=true;
   patch.change_note="Aprobación autoral explícita desde la dirección editorial";
  }
  const state=(patch.state??current.state) as string;
  if(!current.approved_by_author&&!approving&&state!=="pending")return err("Esta obra necesita aprobación del autor antes de programarse o publicarse.");
- if(patch.cover_url!==undefined&&patch.cover_url!==null&&(typeof patch.cover_url!=="string"||!/^https:\/\/[\w.-]+\//.test(patch.cover_url)&&!/^\/(identidad|mensajes)\//.test(patch.cover_url)))return err("La imagen debe ser una URL HTTPS o un recurso oficial.");
+ if(patch.cover_url!==undefined&&patch.cover_url!==null&&(typeof patch.cover_url!=="string"||!/^https:\/\/[\w.-]+\//.test(patch.cover_url)&&!/^\/(identidad|mensajes|articulos)\//.test(patch.cover_url)))return err("La imagen debe ser una URL HTTPS o un recurso oficial.");
  const merged={...current,...patch};
  const problem=validateItem(patch,merged);
  if(problem)return err(problem);
- if(state==="published"&&!current.published_at)patch.published_at=new Date().toISOString();
  if(state!=="scheduled")patch.scheduled_at=null;
- patch.updated_by=user.id;
+ // La RPC obtiene updated_by de auth.uid() y fija published_at en la base.
  const {data:saved,error}=await client.rpc("editorial_update",{
   p_id:id,p_expected_updated_at:current.updated_at,p_patch:patch
  });
