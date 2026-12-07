@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {normalizeExport} from '../lib/impact/native-export.mjs';
+const bytes=Buffer.from('fixture native report, not actual data');
+const sha=createHash('sha256').update(bytes).digest('hex');
+const p={version:1,platform:'youtube',accountId:'UC'+'x'.repeat(22),exportedAt:'2026-12-07T14:00:00Z',sourceSha256:sha,observations:[{videoId:'abcdefghijk',periodStart:'2026-12-06T00:00:00Z',periodEnd:'2026-12-07T00:00:00Z',traffic:'unknown',metrics:[{name:'views',unit:'count',value:0,definition:'views-v1'},{name:'engagedViews',unit:'count',value:null,definition:'engaged-v1'}]}]};
+const now=Date.parse('2026-12-07T15:00:00Z');
+test('native export binds original bytes, preserves zero and unknown and cannot authorize learning',()=>{const r=normalizeExport(p,bytes,now);assert.equal(r.rows[0].value,0);assert.equal(r.rows[1].value,null);assert.equal(r.rows[0].traffic,'unknown');assert.equal(r.eligibleForLearning,false);assert.equal(r.verifiedAgainstNativeDashboard,false);assert.equal(r.automaticPublication,false);assert.equal(r.automaticSpend,false);assert.equal(r.rows[0].key,normalizeExport(p,bytes,now).rows[0].key)});
+test('rejects mismatched file, future export, bad dates and unrecognized account',()=>{assert.throws(()=>normalizeExport(p,Buffer.from('modified'),now));for(const patch of [{accountId:'x'},{exportedAt:'2026-12-08T00:00:00Z'},{exportedAt:'2026-02-30T00:00:00Z'},{access_token:'never'}])assert.throws(()=>normalizeExport({...p,...patch},bytes,now))});
+test('rejects duplicate, fractional counts, wrong units, secrets and reversed periods',()=>{const o=p.observations[0],m=o.metrics[0];for(const patch of [{metrics:[m,m]},{metrics:[{...m,value:1.5}]},{metrics:[{...m,unit:'seconds'}]},{metrics:[{...m,token:'x'}]},{periodStart:o.periodEnd}])assert.throws(()=>normalizeExport({...p,observations:[{...o,...patch}]},bytes,now))});
+test('does not infer provenance or organic status from submitted fields',()=>{const r=normalizeExport({...p,observations:[{...p.observations[0],traffic:'organic'}]},bytes,now);assert.equal(r.status,'pending_reconciliation');assert.equal(r.eligibleForLearning,false);assert.throws(()=>normalizeExport({...p,verifiedAgainstNativeDashboard:true},bytes,now))});
