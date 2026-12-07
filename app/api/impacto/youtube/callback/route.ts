@@ -1,0 +1,22 @@
+import {NextRequest,NextResponse} from "next/server";
+import {timingSafeEqual} from "node:crypto";
+import {verifyEditor} from "@/lib/supabase";
+import {impactOrigin,registerYouTubeGrant} from "@/lib/impact/youtube-server";
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+function finish(status:number,result:string){
+ const res=NextResponse.json({result,publishingEnabled:false},{status,headers:{"Cache-Control":"private,no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex,nofollow"}});
+ res.cookies.set("pqd_impact_yt_state","",{httpOnly:true,secure:true,sameSite:"lax",path:"/api/impacto/youtube",maxAge:0});
+ return res;
+}
+export async function GET(request:NextRequest){
+ const user=await verifyEditor();
+ if(!user||request.nextUrl.origin!==impactOrigin)return finish(403,"no_autorizado");
+ const q=request.nextUrl.searchParams;
+ const [state,verifier,owner,...rest]=(request.cookies.get("pqd_impact_yt_state")?.value||"").split(".");
+ const received=q.get("state")||"";
+ if(rest.length||owner!==user.id||!(/^[a-f0-9]{64}$/.test(state))||!(/^[a-f0-9]{64}$/.test(received))||!timingSafeEqual(Buffer.from(state,"hex"),Buffer.from(received,"hex"))||q.has("access_token")||q.getAll("state").length!==1)return finish(403,"estado_invalido");
+ if(q.has("error"))return finish(400,"cancelado");
+ if(q.getAll("code").length!==1)return finish(400,"codigo_invalido");
+ try{await registerYouTubeGrant(q.get("code")||"",verifier);return finish(200,"autorizacion_verificada");}catch{return finish(503,"autorizacion_no_confirmada");}
+}
