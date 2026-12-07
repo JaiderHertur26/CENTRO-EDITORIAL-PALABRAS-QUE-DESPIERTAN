@@ -1,0 +1,8 @@
+# R004 — Control de vigencia y separación de mediciones
+Estado: lógica comprobada localmente; no se declara cierre ni servicio automático.
+- Se corrige el requisito de YouTube: se exigen yt-analytics.readonly y youtube.readonly (https://developers.google.com/youtube/analytics/reference/reports/query). Nunca se solicita permiso de publicación ni monetización.
+- connectionHealth evalúa exclusivamente metadatos de evidencia suministrados por un futuro adaptador autorizado. No obtiene, acepta ni conserva tokens. Las decisiones son conservadoras: identidad exacta, permisos, caducidad, disponibilidad de credencial, fuente oficial y lectura numérica, comprobación de renovación. El umbral de 24 horas para vigencia de evidencia y aviso de renovación es una política operativa provisional, no una garantía de la plataforma.
+- La autorización de lectura controlada no autoriza aprendizaje, publicación ni gasto. Un HTTP 200 sin valores no acredita una medición numérica.
+- parseFacebookPageDaily admite dos métricas de conteo a nivel página y conserva el límite temporal original; excluye los agregados del aprendizaje por video. No se infiere tráfico orgánico ni se suma alcance único entre días. No se admite tiempo de reproducción hasta confirmar unidad y semántica.
+- Cinco pruebas adicionales; suite completa 67/67. Pruebas sintéticas, no demuestran renovación real.
+Bloqueos: integración oficial y segura de credenciales persistentes, renovación verificada en cada plataforma, reconciliación con paneles, medición individual de Facebook, correspondencia del MP4 y prueba autenticada integral. No se eluden controles de seguridad ni se reutilizan credenciales de publicación para análisis sin autorización verificada. Sin despliegue ni gasto.

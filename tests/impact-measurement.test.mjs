@@ -5,7 +5,8 @@ const range={startDate:'2026-12-01',endDate:'2026-12-07'},now=Date.parse('2026-1
 test('permission checks never equate publishing with insights or readiness with live verification',()=>{
  assert.equal(readiness('instagram',true,['instagram_basic','instagram_content_publish'],now+1000,now).state,'permission_missing');
  assert.equal(readiness('facebook',true,['read_insights','pages_read_engagement'],now-1,now).state,'expired');
- const r=readiness('youtube',true,['https://www.googleapis.com/auth/yt-analytics.readonly'],now+1000,now);assert.equal(r.state,'eligible_for_read_test');assert.equal(r.liveVerified,false);
+ assert.equal(readiness('youtube',true,['https://www.googleapis.com/auth/yt-analytics.readonly'],now+1000,now).state,'permission_missing');
+ const r=readiness('youtube',true,['https://www.googleapis.com/auth/yt-analytics.readonly','https://www.googleapis.com/auth/youtube.readonly'],now+1000,now);assert.equal(r.state,'eligible_for_read_test');assert.equal(r.liveVerified,false);
  assert.equal(readiness('facebook',false,[],now+1000,now).state,'account_unverified');
 });
 test('request plans allow only validated IDs, official fixed hosts and GET without credentials',()=>{
