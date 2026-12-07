@@ -15,3 +15,10 @@ Aplicación obligatoria a DESPIERTA IMPACTO IA. Complementa y no sustituye el co
 - Importación nativa: validador probado con fixtures; falta muestra real, mapeo y conciliación. No usar resultados pendientes para aprendizaje.
 - Pruebas autenticadas de extremo a extremo: pendientes.
 No se inicia R005 ni se declara cerrada R004. Al completar la evidencia, actualizar este registro y solo entonces habilitar la transición a la siguiente etapa.
+
+## Evidencia de cierre técnico — 07/12/2026
+- Instalación independiente desde caché: npm ci --offline --no-audit --no-fund --ignore-scripts, CI_EXIT=0, 40 paquetes. Se eliminó exclusivamente el junction del worktree temporal; no se modificaron dependencias de producción.
+- Repetición en entorno independiente: SUITE_EXIT=0, 62/62 pruebas; TSC_EXIT=0; npm run build (Next.js 16.4.6, Turbopack), BUILD_EXIT=0, 24 rutas y proxy listados. Compilación sin credenciales de producción. No constituye prueba autenticada ni despliegue.
+- Recibo de vinculación: búsqueda local por SHA-256 del MP4 de 07/12 en 308 archivos de evidencias, entregas privadas y fuentes editoriales: 0 coincidencias. No prueba ausencia absoluta del recibo. Mantener pendiente de vinculación verificable y aprobación final.
+- Se confirmó en documentación oficial la necesidad de permisos Meta Insights y OAuth de YouTube Analytics. No iniciar reconexión de Meta sin preservar permisos previos y verificar la nueva concesión antes de sustituir el token; no se modificó la autorización.
+- R004 continúa abierta. R005 no iniciada. Sin cambios de producción ni gastos adicionales.
