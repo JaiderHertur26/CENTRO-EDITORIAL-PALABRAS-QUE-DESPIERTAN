@@ -135,3 +135,39 @@
 .meta-connect-redirect code{display:block;padding:15px 17px;background:#130e09;color:#f6d49c;border:1px solid #70512d;border-radius:7px;overflow-wrap:anywhere;font-size:13px;line-height:1.65;user-select:all}
 .meta-connect-redirect p{font-size:12px;color:var(--muted);line-height:1.7;max-width:78ch}
 @media(max-width:650px){.meta-connect-redirect{padding:4px 16px 18px}}
+
+/* Sidebar adapts to the available viewport, not the browser zoom. */
+@media (min-width:901px){
+ .sidebar{height:100vh;height:100dvh;min-height:0;max-height:100dvh;padding-block:18px 14px;overflow:hidden}
+ .sidebar>.identity,.sidebar>.sidebar-rule,.sidebar>.sidebar-caption,.sidebar>.sidebar-bottom{flex-shrink:0}
+ .sidebar .identity{padding-bottom:13px;gap:12px}
+ .sidebar .sidebar-rule{margin:0 8px 15px}
+ .sidebar .sidebar-caption{margin:0 12px 8px}
+ .sidebar .nav{display:flex;flex-direction:column;gap:3px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#69502f transparent;overscroll-behavior:contain;padding:4px 3px;scroll-padding-block:5px}
+ .sidebar .nav a{flex-shrink:0;min-height:38px;padding:8px 11px;line-height:1.25;gap:10px;border:1px solid transparent}
+ .sidebar .nav a.active{padding:8px 11px}
+ .sidebar .nav a svg{flex-shrink:0;width:18px;height:18px}
+ .sidebar .nav a span{min-width:0;overflow-wrap:anywhere}
+ .sidebar .nav a:focus-visible{outline-offset:-2px}
+ .sidebar-bottom{padding:10px 8px 0}
+ .sidebar-cover{width:46px;height:66px;margin-right:9px}
+ .sidebar-bottom p{font-size:12px;line-height:1.4;margin:0 0 8px}
+ .site-shortcut{margin-top:8px;padding:8px 5px}
+}
+@media (min-width:901px) and (max-height:820px){
+ .sidebar{padding-block:12px 8px}
+ .sidebar .identity{padding:2px 5px 10px}
+ .sidebar .identity strong{font-size:14px;line-height:1.35}
+ .sidebar .identity small{margin-top:5px}
+ .sidebar .sidebar-rule{margin-bottom:10px}
+ .sidebar .sidebar-caption{margin-bottom:5px}
+ .sidebar .nav{gap:2px}
+ .sidebar .nav a,.sidebar .nav a.active{min-height:34px;padding:6px 10px;font-size:13px}
+ .sidebar-bottom{padding-top:5px}
+ .sidebar-bottom .sidebar-cover,.sidebar-bottom p{display:none}
+ .sidebar-bottom .site-shortcut{margin:0;border-top:0;min-height:34px}
+}
+@media (min-width:901px) and (max-height:520px){
+ .sidebar .sidebar-caption,.sidebar .sidebar-rule{display:none}
+ .sidebar .identity{padding-bottom:5px}
+}
