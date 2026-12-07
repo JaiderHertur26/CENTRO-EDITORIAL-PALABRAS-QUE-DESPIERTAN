@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import {LayoutDashboard,BookOpen,MessageSquareQuote,CalendarDays,Users,History,Link2,ExternalLink,ShieldCheck,Library,Settings,SunMoon,BarChart3,PlugZap,Send} from "lucide-react";
+import {LayoutDashboard,BookOpen,MessageSquareQuote,CalendarDays,Users,History,Link2,ExternalLink,ShieldCheck,Library,Settings,SunMoon,BarChart3,PlugZap,Send,Video} from "lucide-react";
 const links=[
  {href:"/",label:"Centro de mando",Icon:LayoutDashboard},
  {href:"/#publicaciones",label:"Publicaciones",Icon:Library},
@@ -12,6 +12,7 @@ const links=[
  {href:"/enlaces",label:"Enlaces para redes",Icon:Link2},
  {href:"/integraciones",label:"Integraciones",Icon:PlugZap},
  {href:"/publicar",label:"Publicar en redes",Icon:Send},
+ {href:"/videoteca",label:"Videoteca",Icon:Video},
  {href:"/auditoria",label:"Auditoría",Icon:History}
 ];
 export function Shell({children,email,section}:{children:React.ReactNode;email:string;section:string}){
