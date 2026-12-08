@@ -48,6 +48,7 @@ export async function readYouTubeChannel(startDate:string,endDate:string){
  const {data:r,error}=await db.from("impact_read_credentials").select("account_id,revision,envelope").eq("provider","youtube").maybeSingle();
  if(error||!r||r.account_id!==c.channelId)throw Error("VAULT_UNAVAILABLE");
  let grant=openGrant(r.envelope,key(),r.account_id,r.revision);
+ if(!Number.isSafeInteger(grant.refreshExpiresAt)||grant.refreshExpiresAt<=Date.now())throw Error("RECONNECT_REQUIRED");
  if(!Number.isSafeInteger(grant.expiresAt)||grant.expiresAt<=Date.now()+120000){
   grant=await refreshAuthorization(c,grant);
   await verifyChannel(c,grant.accessToken);
@@ -69,6 +70,8 @@ export async function youtubeImpactStatus(){
  try{
   const grant=openGrant(r.envelope,key(),r.account_id,r.revision);
   if(!Number.isSafeInteger(grant.expiresAt))return {state:"reconnect_required",liveVerified:false};
+  if(!Number.isSafeInteger(grant.refreshExpiresAt)||grant.refreshExpiresAt<=Date.now())return {state:"reconnect_required",liveVerified:false};
+  if(grant.refreshExpiresAt<=Date.now()+86400000)return {state:"reconnect_due",liveVerified:false};
   return {state:grant.expiresAt<=Date.now()+120000?"renewal_due":"stored_unverified",liveVerified:false};
  }catch{return {state:"reconnect_required",liveVerified:false};}
 }

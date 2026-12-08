@@ -9,6 +9,7 @@ const labels:Record<string,string>={
  vault_unavailable:"Bóveda no disponible",
  not_connected:"Sin autorización guardada",
  account_mismatch:"La cuenta no coincide con el canal configurado",
+ reconnect_due:"Autorización próxima a vencer; reconexión necesaria",
  reconnect_required:"Se requiere reconexión",
  renewal_due:"Renovación pendiente",
  stored_unverified:"Autorización guardada; lectura por comprobar",
@@ -19,7 +20,7 @@ export default async function Impacto(){
  const status=await youtubeImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
  const vault=await impactVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const state=status.state;
- const reconnect=["reconnect_required","renewal_due","stored_unverified"].includes(state);
+ const reconnect=["reconnect_required","reconnect_due","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
   <div className="page-heading"><p className="kicker">PALABRAS QUE DESPIERTAN · INTELIGENCIA EDITORIAL</p><h1>Despierta <em>Impacto IA</em></h1><p>Lectura estadística independiente del sistema de publicación.</p><Link href="/integraciones">Volver a integraciones</Link></div>
   <section className="section-card meta-connect-section">

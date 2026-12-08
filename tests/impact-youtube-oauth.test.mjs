@@ -50,3 +50,15 @@ test('authenticated encryption binds ciphertext to account and revision',()=>{
  const pieces=envelope.split('.');pieces[3]=(pieces[3][0]==='A'?'B':'A')+pieces[3].slice(1);
  assert.throws(()=>openGrant(pieces.join('.'),key,conf.channelId,rev));
 });
+
+test('testing refresh deadline is fixed at consent and cannot be extended by token renewal',async()=>{
+ const g=await exchangeAuthorization(conf,'synthetic-code',verifier,mock(response),now);
+ assert.equal(g.refreshExpiresAt,now+7*86400000);
+ assert.equal(g.refreshIssuedAt,now);
+ const r=await refreshAuthorization(conf,g,mock({...response,scope:undefined,refresh_token:undefined}),now+86400000);
+ assert.equal(r.refreshExpiresAt,g.refreshExpiresAt);
+ await assert.rejects(refreshAuthorization(conf,g,mock(response),g.refreshExpiresAt),/REFRESH_EXPIRED_OR_UNVERIFIED/);
+ const limited=await exchangeAuthorization(conf,'synthetic-code',verifier,mock({...response,refresh_token_expires_in:7200}),now);
+ assert.equal(limited.refreshExpiresAt,now+7200000);
+ await assert.rejects(refreshAuthorization(conf,{...g,refreshExpiresAt:undefined},mock(response),now),/REFRESH_EXPIRED_OR_UNVERIFIED/);
+});

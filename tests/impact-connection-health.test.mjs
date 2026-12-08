@@ -4,7 +4,7 @@ import {connectionHealth,parseFacebookPageDaily} from '../lib/impact/connection-
 const now=Date.parse('2026-12-07T20:00:00Z');
 const scopes=['https://www.googleapis.com/auth/yt-analytics.readonly','https://www.googleapis.com/auth/youtube.readonly'];
 const id='UC'+ 'a'.repeat(22);
-const base={platform:'youtube',expectedAccountId:id,verifiedAccountId:id,scopes,expiresAt:now+72*3600000,checkedAt:now,credentialAvailable:true,refreshVerifiedAt:now,liveReadAt:now,liveReadStatus:'numeric_data',source:'official-api'};
+const base={platform:'youtube',expectedAccountId:id,verifiedAccountId:id,scopes,expiresAt:now+3600000,refreshExpiresAt:now+6*86400000,checkedAt:now,credentialAvailable:true,refreshVerifiedAt:now,liveReadAt:now,liveReadStatus:'numeric_data',source:'official-api'};
 test('health requires identity, current permission, available credential and non-expired authorization',()=>{
  assert.equal(connectionHealth({...base,verifiedAccountId:'UC'+'b'.repeat(22)},now).state,'account_unverified');
  assert.equal(connectionHealth({...base,scopes:[scopes[0]]},now).state,'permission_missing');
@@ -18,7 +18,7 @@ test('HTTP success alone is not sufficient and stale evidence cannot unlock auto
  }
 });
 test('renewal requires fresh evidence and controlled read never approves publication, spending or learning',()=>{
- assert.equal(connectionHealth({...base,expiresAt:now+3600000},now).state,'renewal_due');
+ assert.equal(connectionHealth({...base,expiresAt:now+120000},now).state,'renewal_due');
  assert.equal(connectionHealth({...base,refreshVerifiedAt:undefined},now).state,'renewal_unverified');
  const r=connectionHealth(base,now);
  assert.equal(r.state,'ready_for_controlled_read');assert.equal(r.automaticReadAllowed,true);
@@ -40,4 +40,12 @@ test('Facebook daily reports reject duplicate instants and invalid or unavailabl
  assert.equal(parseFacebookPageDaily(metric,{data:[]}).status,'unavailable');
  assert.equal(parseFacebookPageDaily(metric,payload([{end_time:'2026-12-07T08:00:00Z',value:-1}])).observations[0].value,null);
  assert.throws(()=>parseFacebookPageDaily('total_video_views',payload([])),/PAGE_METRIC/);
+});
+
+test('short-lived YouTube access does not imply imminent loss of authorization',()=>{
+ assert.equal(connectionHealth(base,now).state,'ready_for_controlled_read');
+ assert.equal(connectionHealth({...base,refreshExpiresAt:undefined},now).state,'refresh_expiry_unverified');
+ assert.equal(connectionHealth({...base,refreshExpiresAt:now},now).state,'reconnect_required');
+ assert.equal(connectionHealth({...base,refreshExpiresAt:now+24*3600000},now).state,'reconnect_due');
+ assert.equal(connectionHealth({...base,expiresAt:now+60000},now).state,'renewal_due');
 });
