@@ -7,6 +7,8 @@ import {ImpactYouTubeVideoReport} from "@/components/ImpactYouTubeVideoReport";
 import {today} from "@/lib/video-editorial";
 import {metaVaultDiagnostic} from "@/lib/impact/meta-vault-diagnostic";
 import {metaImpactStatus} from "@/lib/impact/meta-server";
+import {impactLockDiagnostic} from "@/lib/impact/lock-diagnostic-server";
+import {summarizeLocks} from "@/lib/impact/lock-diagnostic.mjs";
 import {ImpactMetaPageReport} from "@/components/ImpactMetaPageReport";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
@@ -26,6 +28,7 @@ export default async function Impacto(){
  const vault=await impactVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const metaVault=await metaVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const metaStatus=await metaImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
+ const locks=await impactLockDiagnostic().catch(()=>summarizeLocks(null));
  const state=status.state;
  const reconnect=["reconnect_required","reconnect_due","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
@@ -40,6 +43,13 @@ export default async function Impacto(){
     <p><strong>Acceso editorial a la bóveda:</strong> {vault.authenticatedRead?(vault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. Esta comprobación no lee credenciales ni activa conexiones.</p>
     {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
    </div>
+  </section>
+  <section className="section-card">
+   <h2>Control de operaciones</h2>
+   <p>{locks.verified?"Diagnóstico de concurrencia verificado.":"No se pudo comprobar la disponibilidad de operaciones."}</p>
+   <p>YouTube: {locks.youtube.state==="clear"?"Sin bloqueo":locks.youtube.state==="blocked"?"Operación en curso o pendiente de revisión":"No confirmado"}.</p>
+   <p>Meta: {locks.meta.state==="clear"?"Sin bloqueo":locks.meta.state==="blocked"?"Operación en curso o pendiente de revisión":"No confirmado"}.</p>
+   <p>Si una operación queda bloqueada, dirección debe comprobar su resultado antes de autorizar otra. No se libera automáticamente.</p>
   </section>
   <section className="section-card meta-connect-section">
    <div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>{labels[metaStatus.state]||labels.unavailable}</p></div></div>
