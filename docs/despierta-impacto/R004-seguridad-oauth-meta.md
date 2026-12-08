@@ -1,0 +1,7 @@
+# R004 — Seguridad OAuth y bóveda Meta
+- Estado OAuth firmado mediante HMAC SHA-256, separado por proveedor, ligado al usuario editorial, intención/revisión, nonce y verificador PKCE cuando procede. Vigencia máxima 10 minutos. Integrado en connect/callback de YouTube; Meta preparado para futura ruta. La eliminación de cookie no es un bloqueo distribuido de repetición: sigue pendiente la serialización de operaciones concurrentes.
+- Cifrado Meta AES-256-GCM con contexto app/config/page/Instagram/revisión, formato m1 independiente del v1 de YouTube. No guarda credenciales reales. Usar clave exclusiva Meta al configurar servidor.
+- SQL propuesto: tabla independiente impact_meta_read_credentials, RLS activa, permisos SELECT/INSERT/UPDATE para authenticated restringidos al director, sin DELETE ni acceso anon. No modifica la tabla de YouTube. Revisada documentación actual de seguridad Data API de Supabase.
+- Prueba PostgreSQL aislada PGlite: 7/7 escenarios, incluyendo rechazo anónimo, no director, escritura/lectura director, restricciones reales mediante UPDATE, CAS, sin DELETE y bóveda YouTube intacta. No equivale a prueba real en Supabase.
+- Suite 94/94, TypeScript y compilación Next exitosa. Sin despliegue, cambios en producción o gasto adicional.
+- Pendientes: aplicar la migración solamente tras autorización y revisión, conectar rutas Meta con su bóveda y prueba auténtica, verificar coexistencia con publicación, controlar concurrencia y configurar secretos por canales autorizados. R004 continúa abierta.

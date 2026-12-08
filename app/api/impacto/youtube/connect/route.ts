@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomBytes} from "node:crypto";
 import {verifyEditor} from "@/lib/supabase";
 import {impactOrigin,youtubeImpactLogin,youtubeImpactReady} from "@/lib/impact/youtube-server";
-import {encodeIntent} from "@/lib/impact/connection-intent.mjs";
+import {signOAuthState} from "@/lib/impact/oauth-state.mjs";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function POST(request:NextRequest){
@@ -17,7 +17,7 @@ export async function POST(request:NextRequest){
   const {url,intent}=await youtubeImpactLogin(state,verifier,modes[0]||"connect");
   const res=NextResponse.redirect(url,303);
   for(const [k,v] of Object.entries(headers))res.headers.set(k,v);
-  res.cookies.set("pqd_impact_yt_state",encodeIntent(state,verifier,user.id,intent),{httpOnly:true,secure:true,sameSite:"lax",path:"/api/impacto/youtube",maxAge:600});
+  res.cookies.set("pqd_impact_yt_state",signOAuthState("youtube",{state,verifier,owner:user.id,intent},process.env.IMPACT_READ_VAULT_KEY||""),{httpOnly:true,secure:true,sameSite:"lax",path:"/api/impacto/youtube",maxAge:600});
   return res;
  }catch{return NextResponse.json({error:"Conexion existente o almacen no disponible"},{status:503,headers});}
 }
