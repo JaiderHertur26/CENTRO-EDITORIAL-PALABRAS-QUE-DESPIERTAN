@@ -6,6 +6,8 @@ import {ImpactYouTubeReport} from "@/components/ImpactYouTubeReport";
 import {ImpactYouTubeVideoReport} from "@/components/ImpactYouTubeVideoReport";
 import {today} from "@/lib/video-editorial";
 import {metaVaultDiagnostic} from "@/lib/impact/meta-vault-diagnostic";
+import {metaImpactStatus} from "@/lib/impact/meta-server";
+import {ImpactMetaPageReport} from "@/components/ImpactMetaPageReport";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
  disabled:"Configuración de servidor pendiente",
@@ -23,6 +25,7 @@ export default async function Impacto(){
  const status=await youtubeImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
  const vault=await impactVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const metaVault=await metaVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
+ const metaStatus=await metaImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
  const state=status.state;
  const reconnect=["reconnect_required","reconnect_due","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
@@ -38,6 +41,16 @@ export default async function Impacto(){
     {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
    </div>
   </section>
-  <section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>Activación permanente pendiente. No se reutiliza la autorización de publicación.</p></div></div><div className="meta-connect-redirect"><p><strong>Acceso editorial a la boveda Meta:</strong> {metaVault.authenticatedRead?(metaVault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. No se consultan credenciales.</p><p>Esta pantalla no publica contenido ni inicia campañas. Los informes de canal o página no se atribuyen a videos individuales.</p></div></section>
+  <section className="section-card meta-connect-section">
+   <div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>{labels[metaStatus.state]||labels.unavailable}</p></div></div>
+   <div className="meta-connect-redirect">
+    <p>Conexión independiente de lectura. No reutiliza la autorización de publicación ni inicia campañas.</p>
+    {metaStatus.state==="disabled"&&<p>Activación pendiente de una aplicación Meta independiente y configuración segura.</p>}
+    {metaStatus.state==="not_connected"&&<form method="POST" action="/api/impacto/meta/connect"><button className="gold-button" type="submit">Autorizar lectura de Meta</button></form>}
+    {["reconnect_required","reconnect_due","stored_unverified"].includes(metaStatus.state)&&<form method="POST" action="/api/impacto/meta/connect?mode=reconnect"><button className="muted-button" type="submit">Volver a autorizar Meta</button></form>}
+    {["reconnect_due","stored_unverified"].includes(metaStatus.state)&&<ImpactMetaPageReport/>}
+    <p><strong>Acceso editorial a la bóveda Meta:</strong> {metaVault.authenticatedRead?(metaVault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. Esta comprobación no lee credenciales.</p>
+   </div>
+  </section>
  </Shell>;
 }

@@ -1,0 +1,5 @@
+# R004 — Panel de conexión Meta
+- El panel privado incorpora estado de autorización, conexión/reconexión condicional y consulta de estadísticas de página Facebook exclusivamente si existe autorización susceptible de lectura. La conexión permanece desactivada sin configuración segura.
+- El componente comprueba esquema, procedencia declarada, nivel de página, intervalo solicitado, métricas esperadas, unicidad de períodos y disponibilidad; distingue cero de datos ausentes. No atribuye agregados a videos individuales ni autoriza aprendizaje.
+- 98/98 pruebas automatizadas, TypeScript sin errores, compilación completa exitosa. En servidor Next local limitado a loopback, las cuatro rutas Meta status/connect/callback/report devolvieron HTTP 403 sin sesión (4/4); el servidor de prueba fue detenido.
+- Aún no desplegado este cambio. No hubo intercambio OAuth ni consultas vivas, ni alteración del dominio oficial. Falta aplicación independiente Meta, configuración segura de secretos de ambos proveedores, registro de callback, serialización distribuida y comprobación real de autorización y lectura. R004 permanece abierta.
