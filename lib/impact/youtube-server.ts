@@ -1,7 +1,7 @@
 import "server-only";
 import {randomUUID} from "node:crypto";
 import {sessionClient,verifyEditor} from "@/lib/supabase";
-import {YT_ORIGIN,authorizationUrl,exchangeAuthorization,refreshAuthorization,verifyChannel,queryChannel} from "./youtube-oauth.mjs";
+import {YT_ORIGIN,authorizationUrl,exchangeAuthorization,refreshAuthorization,verifyChannel,queryChannel,queryEditorialVideo} from "./youtube-oauth.mjs";
 import {sealGrant,openGrant} from "./credential-envelope.mjs";
 import {connectionIntent,assertExpectedRevision} from "./connection-intent.mjs";
 import {permitsProductionVault,safeVaultProbe} from "./deployment-boundary.mjs";
@@ -43,7 +43,7 @@ export async function registerYouTubeGrant(code:string,verifier:string,intent:st
   if(result.error||result.data?.revision!==revision)throw Error("VAULT_CONFLICT");
  }
 }
-export async function readYouTubeChannel(startDate:string,endDate:string){
+async function readVerifiedGrant(){
  const {db,c}=await context();
  const {data:r,error}=await db.from("impact_read_credentials").select("account_id,revision,envelope").eq("provider","youtube").maybeSingle();
  if(error||!r||r.account_id!==c.channelId)throw Error("VAULT_UNAVAILABLE");
@@ -57,7 +57,18 @@ export async function readYouTubeChannel(startDate:string,endDate:string){
   if(updated.error||updated.data?.revision!==revision)throw Error("VAULT_CONFLICT");
  }
  await verifyChannel(c,grant.accessToken);
+ return {db,c,grant};
+}
+export async function readYouTubeChannel(startDate:string,endDate:string){
+ const {c,grant}=await readVerifiedGrant();
  return queryChannel(c,grant.accessToken,startDate,endDate);
+}
+export async function readYouTubeEditorialVideo(date:string){
+ const {db,c,grant}=await readVerifiedGrant();
+ const {data:row,error}=await db.from("daily_reflection_videos").select("reflection_date,youtube_id,status").eq("reflection_date",date).eq("status","published").maybeSingle();
+ if(error||!row||row.reflection_date!==date||row.status!=="published"||typeof row.youtube_id!=="string"||!(/^[A-Za-z0-9_-]{11}$/.test(row.youtube_id)))throw Error("EDITORIAL_VIDEO_UNAVAILABLE");
+ const report=await queryEditorialVideo(c,grant.accessToken,row.youtube_id);
+ return {...report,reflectionDate:date};
 }
 export async function youtubeImpactStatus(){
  if(!await verifyEditor())throw Error("UNAUTHORIZED");

@@ -3,6 +3,8 @@ import {Shell} from "@/components/Shell";
 import {requireEditor} from "@/lib/access";
 import {youtubeImpactStatus,impactVaultDiagnostic} from "@/lib/impact/youtube-server";
 import {ImpactYouTubeReport} from "@/components/ImpactYouTubeReport";
+import {ImpactYouTubeVideoReport} from "@/components/ImpactYouTubeVideoReport";
+import {today} from "@/lib/video-editorial";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
  disabled:"Configuración de servidor pendiente",
@@ -29,7 +31,7 @@ export default async function Impacto(){
     <p>Una autorización guardada no demuestra que la API esté operativa. El informe real verifica la identidad del canal antes de consultar.</p>
     {state==="not_connected"&&<form method="POST" action="/api/impacto/youtube/connect"><button className="gold-button" type="submit">Autorizar lectura de YouTube</button></form>}
     {reconnect&&<form method="POST" action="/api/impacto/youtube/connect?mode=reconnect"><button className="muted-button" type="submit">Volver a autorizar YouTube</button></form>}
-    {(state==="stored_unverified"||state==="renewal_due")&&<ImpactYouTubeReport/>}
+    {(state==="stored_unverified"||state==="renewal_due"||state==="reconnect_due")&&<><ImpactYouTubeReport/><ImpactYouTubeVideoReport initialDate={today()}/></>}
     <p><strong>Acceso editorial a la bóveda:</strong> {vault.authenticatedRead?(vault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. Esta comprobación no lee credenciales ni activa conexiones.</p>
     {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
    </div>
