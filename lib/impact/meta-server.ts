@@ -1,4 +1,5 @@
 import "server-only";
+import {withImpactOperation} from "./operation-lock.mjs";
 import {randomUUID} from "node:crypto";
 import {sessionClient,verifyEditor} from "@/lib/supabase";
 import {permitsMetaActivation} from "./meta-activation.mjs";
@@ -29,8 +30,11 @@ export async function metaImpactLogin(state:string,mode:string){
  return {url:metaImpactAuthorizationUrl(c,state),intent:connectionIntent(mode,r,c.pageId)};
 }
 export async function registerMetaImpactGrant(code:string,intent:string){
- const {db,c}=await context();const r=await record(db,c);
+ const {db,c}=await context();
+ return withImpactOperation(db,"meta",async (markMutation:()=>void)=>{
+ const r=await record(db,c);
  assertExpectedRevision(intent,r,c.pageId);
+ markMutation();
  const grant=await exchangeMetaAuthorization(c,code);
  const revision=randomUUID(),envelope=sealMetaGrant(grant,metaImpactKey(),c,revision);
  const values={provider:"meta",account_id:c.pageId,instagram_id:c.instagramId,revision,envelope};
@@ -41,6 +45,7 @@ export async function registerMetaImpactGrant(code:string,intent:string){
   const saved=await db.from("impact_meta_read_credentials").update({revision,envelope,updated_at:new Date().toISOString()}).eq("provider","meta").eq("account_id",c.pageId).eq("instagram_id",c.instagramId).eq("revision",intent).select("revision").maybeSingle();
   if(saved.error||saved.data?.revision!==revision)throw Error("META_VAULT_CONFLICT");
  }
+ });
 }
 export async function metaImpactStatus(){
  if(!await verifyEditor())throw Error("UNAUTHORIZED");

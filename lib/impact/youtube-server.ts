@@ -1,4 +1,5 @@
 import "server-only";
+import {withImpactOperation} from "./operation-lock.mjs";
 import {randomUUID} from "node:crypto";
 import {sessionClient,verifyEditor} from "@/lib/supabase";
 import {YT_ORIGIN,authorizationUrl,exchangeAuthorization,refreshAuthorization,verifyChannel,queryChannel,queryEditorialVideo} from "./youtube-oauth.mjs";
@@ -27,9 +28,11 @@ export async function youtubeImpactLogin(state:string,verifier:string,mode:strin
 }
 export async function registerYouTubeGrant(code:string,verifier:string,intent:string){
  const {db,c}=await context();
+ return withImpactOperation(db,"youtube",async (markMutation:()=>void)=>{
  const existing=await db.from("impact_read_credentials").select("account_id,revision").eq("provider","youtube").maybeSingle();
  if(existing.error)throw Error("VAULT_UNAVAILABLE");
  assertExpectedRevision(intent,existing.data,c.channelId);
+ markMutation();
  const grant=await exchangeAuthorization(c,code,verifier);
  await verifyChannel(c,grant.accessToken);
  const renewed=await refreshAuthorization(c,grant);
@@ -42,14 +45,17 @@ export async function registerYouTubeGrant(code:string,verifier:string,intent:st
   const result=await db.from("impact_read_credentials").update({revision,envelope,updated_at:new Date().toISOString()}).eq("provider","youtube").eq("account_id",c.channelId).eq("revision",intent).select("revision").maybeSingle();
   if(result.error||result.data?.revision!==revision)throw Error("VAULT_CONFLICT");
  }
+ });
 }
 async function readVerifiedGrant(){
  const {db,c}=await context();
+ return withImpactOperation(db,"youtube",async (markMutation:()=>void)=>{
  const {data:r,error}=await db.from("impact_read_credentials").select("account_id,revision,envelope").eq("provider","youtube").maybeSingle();
  if(error||!r||r.account_id!==c.channelId)throw Error("VAULT_UNAVAILABLE");
  let grant=openGrant(r.envelope,key(),r.account_id,r.revision);
  if(!Number.isSafeInteger(grant.refreshExpiresAt)||grant.refreshExpiresAt<=Date.now())throw Error("RECONNECT_REQUIRED");
  if(!Number.isSafeInteger(grant.expiresAt)||grant.expiresAt<=Date.now()+120000){
+  markMutation();
   grant=await refreshAuthorization(c,grant);
   await verifyChannel(c,grant.accessToken);
   const revision=randomUUID(),envelope=sealGrant(grant,key(),c.channelId,revision);
@@ -58,6 +64,7 @@ async function readVerifiedGrant(){
  }
  await verifyChannel(c,grant.accessToken);
  return {db,c,grant};
+ });
 }
 export async function readYouTubeChannel(startDate:string,endDate:string){
  const {c,grant}=await readVerifiedGrant();
