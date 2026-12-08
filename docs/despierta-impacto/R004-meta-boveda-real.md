@@ -1,0 +1,6 @@
+# R004 — Bóveda Meta instalada
+- Migración impact_meta_read_credentials aplicada con éxito al proyecto PalabrasQueDespiertan, tras comprobar que la tabla no existía y que la función editorial_is_authorized estaba disponible. Se utilizó la propuesta ya verificada localmente.
+- Consulta posterior al catálogo: ambas bóvedas tienen RLS activa, tres políticas cada una, sin SELECT/INSERT/UPDATE anónimo y sin DELETE para authenticated. SELECT/INSERT/UPDATE autenticados sujetos a las políticas de dirección. Ambas tablas contienen cero registros.
+- Asesor de seguridad: ningún hallazgo sobre las dos bóvedas. Hay tres hallazgos ajenos que deben examinarse por separado: rls_enabled_no_policy, authenticated_security_definer_function_executable y auth_leaked_password_protection. No se modificaron objetos ajenos.
+- Diagnóstico Meta implementado en panel privado, solo lectura de columna provider, sin leer sobres cifrados ni activar OAuth. Suite 95/95, TypeScript sin errores, compilación completa exitosa.
+- Pendiente: desplegar esta versión en preview y comprobar sesión editorial contra la bóveda Meta. No se ha almacenado autorización real, ni configurado secretos, ni activado OAuth o publicación. R004 abierta.

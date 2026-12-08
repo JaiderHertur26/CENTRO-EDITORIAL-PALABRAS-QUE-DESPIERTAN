@@ -5,6 +5,7 @@ import {youtubeImpactStatus,impactVaultDiagnostic} from "@/lib/impact/youtube-se
 import {ImpactYouTubeReport} from "@/components/ImpactYouTubeReport";
 import {ImpactYouTubeVideoReport} from "@/components/ImpactYouTubeVideoReport";
 import {today} from "@/lib/video-editorial";
+import {metaVaultDiagnostic} from "@/lib/impact/meta-vault-diagnostic";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
  disabled:"Configuración de servidor pendiente",
@@ -21,6 +22,7 @@ export default async function Impacto(){
  const user=await requireEditor();
  const status=await youtubeImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
  const vault=await impactVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
+ const metaVault=await metaVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const state=status.state;
  const reconnect=["reconnect_required","reconnect_due","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
@@ -36,6 +38,6 @@ export default async function Impacto(){
     {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
    </div>
   </section>
-  <section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>Activación permanente pendiente. No se reutiliza la autorización de publicación.</p></div></div><div className="meta-connect-redirect"><p>Esta pantalla no publica contenido ni inicia campañas. Los informes de canal o página no se atribuyen a videos individuales.</p></div></section>
+  <section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>Activación permanente pendiente. No se reutiliza la autorización de publicación.</p></div></div><div className="meta-connect-redirect"><p><strong>Acceso editorial a la boveda Meta:</strong> {metaVault.authenticatedRead?(metaVault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. No se consultan credenciales.</p><p>Esta pantalla no publica contenido ni inicia campañas. Los informes de canal o página no se atribuyen a videos individuales.</p></div></section>
  </Shell>;
 }
