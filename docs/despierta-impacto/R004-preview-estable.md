@@ -1,0 +1,6 @@
+# R004 — Entorno de pruebas estable
+- Versión desplegada: cc8798ac6e71bfb0b2e1173c4311f8088202fc5d; Vercel preview dpl_Arqh2TsaZfzBAFSKy3RD4A2kQxdB, READY. Alias de rama verificado mediante la API: https://c-edi-palabras-que-despierta-git-bf2bc5-jaiderherreras-projects.vercel.app.
+- El alias oficial de producción conserva dpl_9qBqM4wHcqWVcsJ2bKacGwdGvGiB. No se cambió el dominio oficial ni se promovió la versión de prueba.
+- Se autorizó en Supabase la URI exacta del alias de rama /auth/callback. Verificación posterior: una coincidencia exacta nueva y siete URI anteriores conservadas. Sin comodines ni cambio del Site URL. La finalidad del alias es conservar la sesión editorial entre actualizaciones de esta rama, mientras su vigencia lo permita.
+- Se abrió la pantalla privada del alias y se solicitó un enlace de acceso mediante el formulario oficial al correo editorial. No se confirmó el envío ni se completó la sesión; al abrir nuevamente el panel se mantuvo el formulario de acceso. No se recuperaron enlaces, cookies ni credenciales privadas.
+- Pendiente: sesión editorial en el alias estable, diagnóstico de lectura de la bóveda (solo columna provider), activación controlada y prueba OAuth real. La conexión definitiva sigue deshabilitada en preview. R004 abierta.
