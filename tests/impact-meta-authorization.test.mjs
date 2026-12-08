@@ -50,3 +50,13 @@ test('documented unscoped user permissions still require live asset verification
  await assert.rejects(exchangeMetaAuthorization(c,'synthetic-code-123456',fetcher,now),/META_ASSET_MISMATCH/);
  assert.ok(calls.includes(c.pageId));
 });
+test('existing encrypted grant supplies finite expiry cap only; no new or expired grant accepted',()=>{
+ const cap=now+1800000;
+ for(const patch of [{expires_at:0},{data_access_expires_at:undefined},{expires_at:0,data_access_expires_at:null}]){
+  assert.equal(validateMetaGrant(c,{data:{...d,...patch}},now,cap).expiresAt,cap);
+  assert.throws(()=>validateMetaGrant(c,{data:{...d,...patch}},now),/META_GRANT_EXPIRY_UNVERIFIED/);
+ }
+ assert.equal(validateMetaGrant(c,{data:{...d,expires_at:seconds+60}},now,cap).expiresAt,now+60000);
+ for(const patch of [{expires_at:seconds},{expires_at:-1},{expires_at:'0'},{is_valid:false},{app_id:'999999'},{scopes:[...d.scopes,'pages_manage_posts']}])assert.throws(()=>validateMetaGrant(c,{data:{...d,...patch}},now,cap),/META_GRANT_/);
+ assert.throws(()=>validateMetaGrant(c,{data:d},now,now),/META_GRANT_EXPIRED/);
+});

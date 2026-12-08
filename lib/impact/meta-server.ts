@@ -63,6 +63,6 @@ export async function readMetaPage(startDate:string,endDate:string){
  if(!r)throw Error("META_VAULT_UNAVAILABLE");
  const g=openMetaGrant(r.envelope,metaImpactKey(),c,r.revision);
  if(!Number.isSafeInteger(g.expiresAt)||g.expiresAt<=Date.now())throw Error("META_RECONNECT_REQUIRED");
- await inspectMetaAuthorization(c,g.accessToken);
+ await inspectMetaAuthorization(c,g.accessToken,fetch,Date.now(),g.expiresAt);
  return createMetaReadClient(c,g.accessToken).facebookPage(startDate,endDate);
 }
