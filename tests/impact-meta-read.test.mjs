@@ -5,7 +5,7 @@ const config={pageId:'111111',instagramId:'222222',username:'test_editorial'};
 const user='synthetic-user-authorization-123',page='synthetic-page-authorization-123';
 const scopes=['instagram_basic','instagram_manage_insights','pages_show_list','pages_read_engagement','read_insights'];
 const metric=(name,value)=>({data:[{name,period:'lifetime',values:[{value}]}]});
-function fixture({granted=scopes,linked=config.instagramId,pageIdentity=config.pageId,mediaType='REELS',fbVideo='444444',empty=false,failMetric=false}={}){
+function fixture({granted=scopes,linked=config.instagramId,pageIdentity=config.pageId,mediaType='REELS',fbVideo='444444',empty=false,failMetric=false,failPageMetric=false}={}){
  const calls=[];
  const fetcher=async(url,init)=>{
   const u=new URL(url),path=u.pathname.slice('/v26.0/'.length),m=u.searchParams.get('metric');calls.push(path);
@@ -21,6 +21,7 @@ function fixture({granted=scopes,linked=config.instagramId,pageIdentity=config.p
   else if(path==='333333/insights')body=empty?{data:[]}:metric(m,m==='shares'?0:21);
   else if(path==='444444/video_insights')body=empty?{data:[]}:metric(m,12345);
   else throw Error('UNEXPECTED_PATH');
+  if(failPageMetric&&path===config.pageId+'/insights'&&m==='page_total_media_view_unique')return {ok:false,status:400};
   if(failMetric&&path==='333333/insights')return {ok:false,status:failMetric===true?429:failMetric};
   return {ok:true,json:async()=>body};
  };
@@ -48,4 +49,10 @@ test('Facebook page aggregates and individual video metrics stay distinct',async
  const v=await f.client.facebookVideo('444444');assert.equal(v.level,'video');assert.equal(v.metrics.averageWatchSeconds.value,12.345);
  const missing=await fixture({empty:true}).client.facebookVideo('444444');assert.equal(missing.metrics.averageWatchSeconds.value,null);
  await assert.rejects(fixture({fbVideo:'999999'}).client.facebookVideo('444444'),/META_VIDEO_UNVERIFIED/);
+});
+
+test('one failed Facebook metric preserves other confirmed observations without fabricating zeros',async()=>{
+ const p=await fixture({failPageMetric:true}).client.facebookPage('2026-12-01','2026-12-07');
+ assert.equal(p.reports[0].observations[0].value,10);
+ assert.equal(p.reports[1].status,'query_failed');assert.equal(p.reports[1].reason,'META_HTTP_400');assert.deepEqual(p.reports[1].observations,[]);
 });
