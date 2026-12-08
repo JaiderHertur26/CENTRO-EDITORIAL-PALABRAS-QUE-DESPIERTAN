@@ -1,0 +1,7 @@
+# R004 — Bóveda vacía en Supabase real
+Fecha 07/12/2026, Colombia. Activación de infraestructura exclusivamente; integración no habilitada.
+- Proyecto PalabrasQueDespiertan, PostgreSQL 17.11, estado ACTIVE_HEALTHY. No hay ramas de desarrollo disponibles. Tras las ocho pruebas aisladas previas, se aplicó la migración impact_read_credentials_youtube mediante el conector oficial: tabla nueva y tres políticas, sin modificar tablas ni funciones existentes.
+- Verificación posterior: RLS activa, tres políticas, cero registros, permisos SELECT/INSERT/UPDATE únicamente para authenticated sujetos a autorización editorial, DELETE denegado a authenticated; SELECT/INSERT/UPDATE denegados a anon. Función editorial existente comprueba el director y su membresía. Solicitud REST real sin sesión con clave publicable: HTTP 401, SQLSTATE 42501. No se han almacenado credenciales.
+- Asesor de seguridad no reporta la nueva tabla. Existen hallazgos previos en objetos ajenos, incluidos avisos de funciones SECURITY DEFINER ejecutables por authenticated; deben revisarse separadamente sin modificar el flujo actual.
+- Vercel: proyecto Centro Editorial localizado en equipo correcto; consulta de despliegues de desarrollo/impacto-r002: ninguno. No se ha creado despliegue ni configurado secretos.
+- Pendiente: prueba positiva con sesión auténtica del director, cliente web con configuración de servidor a través del panel seguro, verificación de identidad del canal, renovación real y conciliación. No abrir R005. No se contrata infraestructura ni se modifican publicaciones.
