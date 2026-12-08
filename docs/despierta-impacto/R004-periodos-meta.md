@@ -1,0 +1,4 @@
+# R004 — Validación de períodos Meta
+- Se preparó en Chrome el formulario oficial de Vercel, nombre IMPACT_YOUTUBE_CLIENT_SECRET confirmado, campo de valor secreto sin rellenar, entorno Production visible. No se guardó ninguna variable nueva.
+- Validación conservadora en servidor y panel para cierres diarios de Facebook, conforme a las muestras observadas a medianoche del Pacífico (08:00 UTC en diciembre). Se acepta el cambio horario y días ausentes, se rechazan fechas fuera del intervalo, duplicados y cierres no compatibles. Es un supuesto del piloto que debe comprobarse en la API real; no se declara un contrato universal de zona horaria. Documentación: https://developers.facebook.com/docs/insights/overview y https://developers.facebook.com/docs/insights/get-started .
+- 105/105 pruebas, TypeScript 0 errores. Cambio no desplegado. Pendientes los secretos y la creación de Meta, así como la comprobación con datos reales. Sin gastos ni cambio en publicación.
