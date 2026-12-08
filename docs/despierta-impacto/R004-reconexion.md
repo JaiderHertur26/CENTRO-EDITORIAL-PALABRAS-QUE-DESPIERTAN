@@ -1,0 +1,6 @@
+# R004 — Recuperación de la conexión de YouTube
+Estado: implementación aislada, no desplegada.
+- La conexión inicial no sobrescribe un registro existente. La reconexión exige una solicitud explícita, un consentimiento OAuth nuevo, la identidad exacta del canal y la comprobación de renovación. La intención queda vinculada a la revisión original y al usuario editorial en la cookie de estado; una revisión concurrente impide la sustitución.
+- La ruta de estado es privada y no devuelve credenciales ni declara verificación en vivo a partir de un registro almacenado. No se ha implementado revocación remota automática: podría afectar otras autorizaciones del mismo proyecto Google.
+- Evidencia: 75/75 pruebas unitarias/estáticas, TypeScript 0 errores, compilación Next.js exitosa, cinco solicitudes HTTP reales contra servidor local en loopback sin sesión (estado, conexión, reconexión, callback, reporte) rechazadas con HTTP 403. El servidor temporal fue detenido.
+- Pendiente: prueba positiva autenticada con Supabase y OAuth reales, configuración segura de servidor, política de desconexión y concurrencia de renovaciones, conexión permanente de Meta, reconciliación de métricas y cotejo audiovisual. Ningún token real se ha persistido en la bóveda nueva. No hay despliegue ni cambios en producción.

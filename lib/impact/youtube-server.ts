@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {sessionClient,verifyEditor} from "@/lib/supabase";
 import {YT_ORIGIN,authorizationUrl,exchangeAuthorization,refreshAuthorization,verifyChannel,queryChannel} from "./youtube-oauth.mjs";
 import {sealGrant,openGrant} from "./credential-envelope.mjs";
+import {connectionIntent,assertExpectedRevision} from "./connection-intent.mjs";
 
 const config=()=>({clientId:process.env.IMPACT_YOUTUBE_CLIENT_ID||"",clientSecret:process.env.IMPACT_YOUTUBE_CLIENT_SECRET||"",channelId:process.env.IMPACT_YOUTUBE_CHANNEL_ID||""});
 const key=()=>process.env.IMPACT_READ_VAULT_KEY||"";
@@ -16,25 +17,30 @@ async function context(){
  if(!db)throw Error("SESSION_UNAVAILABLE");
  return {db,c:config()};
 }
-export async function youtubeImpactLogin(state:string,verifier:string){
- if(!youtubeImpactReady())throw Error("IMPACT_UNAVAILABLE");
+export async function youtubeImpactLogin(state:string,verifier:string,mode:string){
  const {db,c}=await context();
- const existing=await db.from("impact_read_credentials").select("revision").eq("provider","youtube").maybeSingle();
- if(existing.error||existing.data)throw Error("EXISTING_OR_UNAVAILABLE");
- return authorizationUrl(c,state,verifier);
+ const existing=await db.from("impact_read_credentials").select("account_id,revision").eq("provider","youtube").maybeSingle();
+ if(existing.error)throw Error("VAULT_UNAVAILABLE");
+ const intent=connectionIntent(mode,existing.data,c.channelId);
+ return {url:authorizationUrl(c,state,verifier),intent};
 }
-export async function registerYouTubeGrant(code:string,verifier:string){
+export async function registerYouTubeGrant(code:string,verifier:string,intent:string){
  const {db,c}=await context();
- const existing=await db.from("impact_read_credentials").select("revision").eq("provider","youtube").maybeSingle();
- if(existing.error||existing.data)throw Error("EXISTING_OR_UNAVAILABLE");
+ const existing=await db.from("impact_read_credentials").select("account_id,revision").eq("provider","youtube").maybeSingle();
+ if(existing.error)throw Error("VAULT_UNAVAILABLE");
+ assertExpectedRevision(intent,existing.data,c.channelId);
  const grant=await exchangeAuthorization(c,code,verifier);
  await verifyChannel(c,grant.accessToken);
- // Verify that the actual refresh token works before persisting the initial record.
  const renewed=await refreshAuthorization(c,grant);
  await verifyChannel(c,renewed.accessToken);
  const revision=randomUUID(),envelope=sealGrant(renewed,key(),c.channelId,revision);
- const result=await db.from("impact_read_credentials").insert({provider:"youtube",account_id:c.channelId,revision,envelope});
- if(result.error)throw Error("VAULT_WRITE");
+ if(intent==="new"){
+  const result=await db.from("impact_read_credentials").insert({provider:"youtube",account_id:c.channelId,revision,envelope});
+  if(result.error)throw Error("VAULT_WRITE");
+ }else{
+  const result=await db.from("impact_read_credentials").update({revision,envelope,updated_at:new Date().toISOString()}).eq("provider","youtube").eq("account_id",c.channelId).eq("revision",intent).select("revision").maybeSingle();
+  if(result.error||result.data?.revision!==revision)throw Error("VAULT_CONFLICT");
+ }
 }
 export async function readYouTubeChannel(startDate:string,endDate:string){
  const {db,c}=await context();
@@ -50,5 +56,19 @@ export async function readYouTubeChannel(startDate:string,endDate:string){
  }
  await verifyChannel(c,grant.accessToken);
  return queryChannel(c,grant.accessToken,startDate,endDate);
+}
+export async function youtubeImpactStatus(){
+ if(!await verifyEditor())throw Error("UNAUTHORIZED");
+ if(!youtubeImpactReady())return {state:"disabled",liveVerified:false};
+ const {db,c}=await context();
+ const {data:r,error}=await db.from("impact_read_credentials").select("account_id,revision,envelope").eq("provider","youtube").maybeSingle();
+ if(error)return {state:"vault_unavailable",liveVerified:false};
+ if(!r)return {state:"not_connected",liveVerified:false};
+ if(r.account_id!==c.channelId)return {state:"account_mismatch",liveVerified:false};
+ try{
+  const grant=openGrant(r.envelope,key(),r.account_id,r.revision);
+  if(!Number.isSafeInteger(grant.expiresAt))return {state:"reconnect_required",liveVerified:false};
+  return {state:grant.expiresAt<=Date.now()+120000?"renewal_due":"stored_unverified",liveVerified:false};
+ }catch{return {state:"reconnect_required",liveVerified:false};}
 }
 export const impactOrigin=YT_ORIGIN;
