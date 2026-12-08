@@ -10,7 +10,7 @@ test('dedicated Meta consent has fixed callback, business configuration and no s
 });
 test('grant checks app, type, scopes, expiry and exact permitted assets',()=>{
  assert.equal(validateMetaGrant(c,{data:d},now).expiresAt,now+3600000);
- for(const patch of [{app_id:'999999'},{is_valid:false},{type:'PAGE'},{scopes:[...d.scopes,'pages_manage_posts']},{scopes:d.scopes.slice(1)},{expires_at:0},{expires_at:seconds},{data_access_expires_at:undefined},{granular_scopes:[]},{granular_scopes:d.granular_scopes.map(g=>({...g,target_ids:[...g.target_ids,'999999']}))}]){
+ for(const patch of [{app_id:'999999'},{is_valid:false},{type:'PAGE'},{scopes:[...d.scopes,'pages_manage_posts']},{scopes:d.scopes.slice(1)},{expires_at:0},{expires_at:seconds},{data_access_expires_at:undefined},{granular_scopes:null},{granular_scopes:[{scope:"pages_show_list",target_ids:[]}]},{granular_scopes:[{scope:"pages_show_list",target_ids:["999999"]}]},{granular_scopes:d.granular_scopes.map(g=>({...g,target_ids:[...g.target_ids,'999999']}))}]){
   assert.throws(()=>validateMetaGrant(c,{data:{...d,...patch}},now),/META_GRANT_/);
  }
 });
@@ -34,4 +34,19 @@ test('network or invalid grant never completes exchange',async()=>{
  await assert.rejects(exchangeMetaAuthorization(c,'synthetic-code-123456',async()=>{throw Error('private URL should not escape');},now),/^Error: META_OAUTH_NETWORK$/);
  const calls=[];await assert.rejects(exchangeMetaAuthorization(c,'synthetic-code-123456',async url=>{const u=new URL(url);calls.push(u.pathname);return {ok:true,json:async()=>u.pathname.endsWith('debug_token')?{data:{...d,is_valid:false}}:{access_token:'synthetic-short-authorization',token_type:'bearer'}}},now),/META_GRANT_IDENTITY/);
  assert.equal(calls.length,2);
+});
+
+test('documented unscoped user permissions still require live asset verification',async()=>{
+ const all={...d,granular_scopes:[{scope:'pages_show_list'}]};
+ assert.equal(validateMetaGrant(c,{data:all},now).expiresAt,now+3600000);
+ const calls=[];
+ const fetcher=async(url)=>{const p=new URL(url).pathname.split('/').pop();calls.push(p);let b;
+ if(p==='access_token')b={access_token:'synthetic-token-at-least-20',token_type:'bearer'};
+ else if(p==='debug_token')b={data:all};
+ else if(p==='permissions')b={data:META_READ_SCOPES.map(permission=>({permission,status:'granted'}))};
+ else if(p===c.pageId)b={id:'999999',instagram_business_account:{id:c.instagramId,username:c.username},access_token:'synthetic-page-at-least-20'};
+ else throw Error('unexpected');
+ return {ok:true,json:async()=>b};};
+ await assert.rejects(exchangeMetaAuthorization(c,'synthetic-code-123456',fetcher,now),/META_ASSET_MISMATCH/);
+ assert.ok(calls.includes(c.pageId));
 });

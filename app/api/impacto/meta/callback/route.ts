@@ -23,5 +23,10 @@ export async function GET(request:NextRequest){
  if(q.has("error"))return finish(400,"cancelado");
  if(q.getAll("code").length!==1)return finish(400,"codigo_invalido");
  try{await registerMetaImpactGrant(q.get("code")||"",data.intent);return finish(200,"autorizacion_verificada");}
- catch{return finish(503,"autorizacion_no_confirmada");}
+ catch(e){
+  const message=e instanceof Error?e.message:"";
+  const reason=/^(META_(OAUTH_(CONFIG|NETWORK|HTTP_[1-5][0-9]{2}|SCHEMA|RESPONSE|TOKEN)|GRANT_(CONFIG|IDENTITY|SCOPE|EXPIRY_UNVERIFIED|EXPIRED|ASSETS_UNVERIFIED|ASSET_MISMATCH)|CONFIG|HTTP_[1-5][0-9]{2}|RESPONSE|PERMISSION_SCHEMA|SCOPE_MISMATCH|ASSET_MISMATCH|PAGE_TOKEN_MISMATCH|VAULT_(WRITE|CONFLICT|UNAVAILABLE)|ACCOUNT_MISMATCH|IMPACT_UNAVAILABLE)|IMPACT_(OPERATION_BUSY|LOCK_UNAVAILABLE|LOCK_RELEASE_UNCONFIRMED)|SESSION_UNAVAILABLE)$/.test(message)?message:"UNKNOWN";
+  console.warn("impact_meta_callback_rejected",reason);
+  return finish(503,"autorizacion_no_confirmada:"+reason);
+ }
 }
