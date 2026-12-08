@@ -1,0 +1,4 @@
+# R004 — Retorno de autenticación del entorno de pruebas
+- En el panel oficial de Supabase PalabrasQueDespiertan se añadió exactamente https://c-edi-palabras-que-despiertan-8q63yp6r8-jaiderherreras-projects.vercel.app/auth/callback. Verificación posterior: una coincidencia de la URI nueva, seis URI anteriores conservadas. No se usaron comodines ni se cambió el Site URL.
+- Se abrió el formulario de acceso privado del preview y se solicitó un único enlace de inicio de sesión al correo editorial preconfigurado. La aplicación confirmó «Enlace enviado». No se ha abierto el enlace ni se ha verificado una sesión positiva del preview.
+- La conexión de YouTube sigue deshabilitada en el entorno de pruebas. Pendiente: acceso editorial confirmado, comprobación real de RLS autenticada, aislamiento de credenciales y autorización OAuth de servidor. El dominio de producción y el sistema de publicación no se modificaron.
