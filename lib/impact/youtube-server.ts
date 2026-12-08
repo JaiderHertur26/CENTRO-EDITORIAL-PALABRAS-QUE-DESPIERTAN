@@ -4,12 +4,13 @@ import {sessionClient,verifyEditor} from "@/lib/supabase";
 import {YT_ORIGIN,authorizationUrl,exchangeAuthorization,refreshAuthorization,verifyChannel,queryChannel} from "./youtube-oauth.mjs";
 import {sealGrant,openGrant} from "./credential-envelope.mjs";
 import {connectionIntent,assertExpectedRevision} from "./connection-intent.mjs";
+import {permitsProductionVault,safeVaultProbe} from "./deployment-boundary.mjs";
 
 const config=()=>({clientId:process.env.IMPACT_YOUTUBE_CLIENT_ID||"",clientSecret:process.env.IMPACT_YOUTUBE_CLIENT_SECRET||"",channelId:process.env.IMPACT_YOUTUBE_CHANNEL_ID||""});
 const key=()=>process.env.IMPACT_READ_VAULT_KEY||"";
 export function youtubeImpactReady(){
  const c=config();
- return process.env.IMPACT_YOUTUBE_ENABLED==="1"&&/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(c.clientId)&&!!c.clientSecret&&/^UC[A-Za-z0-9_-]{22}$/.test(c.channelId)&&/^[a-f0-9]{64}$/i.test(key());
+ return permitsProductionVault({vercelEnv:process.env.VERCEL_ENV,origin:YT_ORIGIN})&&process.env.IMPACT_YOUTUBE_ENABLED==="1"&&/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(c.clientId)&&!!c.clientSecret&&/^UC[A-Za-z0-9_-]{22}$/.test(c.channelId)&&/^[a-f0-9]{64}$/i.test(key());
 }
 async function context(){
  if(!youtubeImpactReady()||!await verifyEditor())throw Error("IMPACT_UNAVAILABLE");
@@ -70,5 +71,11 @@ export async function youtubeImpactStatus(){
   if(!Number.isSafeInteger(grant.expiresAt))return {state:"reconnect_required",liveVerified:false};
   return {state:grant.expiresAt<=Date.now()+120000?"renewal_due":"stored_unverified",liveVerified:false};
  }catch{return {state:"reconnect_required",liveVerified:false};}
+}
+export async function impactVaultDiagnostic(){
+ if(!await verifyEditor())throw Error("UNAUTHORIZED");
+ const db=await sessionClient();
+ if(!db)return safeVaultProbe(null);
+ return safeVaultProbe(await db.from("impact_read_credentials").select("provider").limit(2));
 }
 export const impactOrigin=YT_ORIGIN;

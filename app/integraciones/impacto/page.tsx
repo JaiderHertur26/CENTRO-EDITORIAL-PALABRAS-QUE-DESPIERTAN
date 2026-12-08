@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {Shell} from "@/components/Shell";
 import {requireEditor} from "@/lib/access";
-import {youtubeImpactStatus} from "@/lib/impact/youtube-server";
+import {youtubeImpactStatus,impactVaultDiagnostic} from "@/lib/impact/youtube-server";
 import {ImpactYouTubeReport} from "@/components/ImpactYouTubeReport";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
@@ -17,6 +17,7 @@ const labels:Record<string,string>={
 export default async function Impacto(){
  const user=await requireEditor();
  const status=await youtubeImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
+ const vault=await impactVaultDiagnostic().catch(()=>({state:"unavailable",authenticatedRead:false}));
  const state=status.state;
  const reconnect=["reconnect_required","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
@@ -28,6 +29,7 @@ export default async function Impacto(){
     {state==="not_connected"&&<form method="POST" action="/api/impacto/youtube/connect"><button className="gold-button" type="submit">Autorizar lectura de YouTube</button></form>}
     {reconnect&&<form method="POST" action="/api/impacto/youtube/connect?mode=reconnect"><button className="muted-button" type="submit">Volver a autorizar YouTube</button></form>}
     {(state==="stored_unverified"||state==="renewal_due")&&<ImpactYouTubeReport/>}
+    <p><strong>Acceso editorial a la bóveda:</strong> {vault.authenticatedRead?(vault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. Esta comprobación no lee credenciales ni activa conexiones.</p>
     {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
    </div>
   </section>
