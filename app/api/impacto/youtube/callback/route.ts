@@ -6,7 +6,10 @@ import {decodeIntent} from "@/lib/impact/connection-intent.mjs";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 function finish(status:number,result:string){
- const res=NextResponse.json({result,publishingEnabled:false},{status,headers:{"Cache-Control":"private,no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex,nofollow"}});
+ const res=status===200?NextResponse.redirect(new URL("/integraciones/impacto",impactOrigin),303):NextResponse.json({result,publishingEnabled:false},{status,headers:{"Cache-Control":"private,no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex,nofollow"}});
+ res.headers.set("Cache-Control","private,no-store");
+ res.headers.set("Referrer-Policy","no-referrer");
+ res.headers.set("X-Robots-Tag","noindex,nofollow");
  res.cookies.set("pqd_impact_yt_state","",{httpOnly:true,secure:true,sameSite:"lax",path:"/api/impacto/youtube",maxAge:0});
  return res;
 }

@@ -1,0 +1,36 @@
+import Link from "next/link";
+import {Shell} from "@/components/Shell";
+import {requireEditor} from "@/lib/access";
+import {youtubeImpactStatus} from "@/lib/impact/youtube-server";
+import {ImpactYouTubeReport} from "@/components/ImpactYouTubeReport";
+export const dynamic="force-dynamic";
+const labels:Record<string,string>={
+ disabled:"Configuración de servidor pendiente",
+ vault_unavailable:"Bóveda no disponible",
+ not_connected:"Sin autorización guardada",
+ account_mismatch:"La cuenta no coincide con el canal configurado",
+ reconnect_required:"Se requiere reconexión",
+ renewal_due:"Renovación pendiente",
+ stored_unverified:"Autorización guardada; lectura por comprobar",
+ unavailable:"Estado no disponible"
+};
+export default async function Impacto(){
+ const user=await requireEditor();
+ const status=await youtubeImpactStatus().catch(()=>({state:"unavailable",liveVerified:false}));
+ const state=status.state;
+ const reconnect=["reconnect_required","renewal_due","stored_unverified"].includes(state);
+ return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
+  <div className="page-heading"><p className="kicker">PALABRAS QUE DESPIERTAN · INTELIGENCIA EDITORIAL</p><h1>Despierta <em>Impacto IA</em></h1><p>Lectura estadística independiente del sistema de publicación.</p><Link href="/integraciones">Volver a integraciones</Link></div>
+  <section className="section-card meta-connect-section">
+   <div className="section-card-header"><div><p className="kicker">YOUTUBE · CONEXIÓN OFICIAL</p><h2>Estado de la autorización</h2><p>{labels[state]||labels.unavailable}</p></div></div>
+   <div className="meta-connect-redirect">
+    <p>Una autorización guardada no demuestra que la API esté operativa. El informe real verifica la identidad del canal antes de consultar.</p>
+    {state==="not_connected"&&<form method="POST" action="/api/impacto/youtube/connect"><button className="gold-button" type="submit">Autorizar lectura de YouTube</button></form>}
+    {reconnect&&<form method="POST" action="/api/impacto/youtube/connect?mode=reconnect"><button className="muted-button" type="submit">Volver a autorizar YouTube</button></form>}
+    {(state==="stored_unverified"||state==="renewal_due")&&<ImpactYouTubeReport/>}
+    {state==="disabled"&&<p>La conexión permanecerá desactivada hasta completar la configuración y las comprobaciones de servidor.</p>}
+   </div>
+  </section>
+  <section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">META · FACEBOOK E INSTAGRAM</p><h2>Conexiones estadísticas</h2><p>Activación permanente pendiente. No se reutiliza la autorización de publicación.</p></div></div><div className="meta-connect-redirect"><p>Esta pantalla no publica contenido ni inicia campañas. Los informes de canal o página no se atribuyen a videos individuales.</p></div></section>
+ </Shell>;
+}

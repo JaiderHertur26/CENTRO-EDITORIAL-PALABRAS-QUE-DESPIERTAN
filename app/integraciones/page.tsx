@@ -71,6 +71,7 @@ export default async function Integraciones({searchParams}:{searchParams:Promise
    <h1>Una revista. <em>Dos redes sociales.</em></h1>
    <p>Conexión oficial de Instagram y Facebook. Los envíos editoriales automáticos se supervisan en el Calendario; la prueba TEST-001 conserva un flujo manual independiente.</p>
   </div>
+  <section className="section-card meta-connect-section"><div className="section-card-header"><div><p className="kicker">INTELIGENCIA EDITORIAL</p><h2>Despierta Impacto IA</h2><p>Conexiones estadísticas independientes de las autorizaciones de publicación.</p></div><Link href="/integraciones/impacto" className="gold-button small">Abrir Impacto IA</Link></div></section>
   <section className="section-card meta-connect-section">
    <div className="section-card-header"><div>
      <p className="kicker">COMPROBACIÓN EN SERVIDOR · PRODUCCIÓN</p>
