@@ -5,7 +5,7 @@ import {collectImpact} from "@/lib/impact/collector.mjs";
 import {historyAnalysis} from "@/lib/impact/history.mjs";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-export const maxDuration=60;
+export const maxDuration=180;
 const headers={"Cache-Control":"private,no-store"};
 async function read(){
  const db=await sessionClient();if(!db)throw Error("SESSION");
