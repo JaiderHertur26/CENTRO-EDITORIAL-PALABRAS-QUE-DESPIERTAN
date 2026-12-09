@@ -1,4 +1,12 @@
 {
   "framework": "nextjs",
-  "git": {"deploymentEnabled": false}
+  "git": {
+    "deploymentEnabled": false
+  },
+  "crons": [
+    {
+      "path": "/api/impacto/cron",
+      "schedule": "0 19 * * *"
+    }
+  ]
 }
