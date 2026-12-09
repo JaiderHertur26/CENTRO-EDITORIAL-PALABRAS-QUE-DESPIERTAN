@@ -11,6 +11,7 @@ import {impactLockDiagnostic} from "@/lib/impact/lock-diagnostic-server";
 import {summarizeLocks} from "@/lib/impact/lock-diagnostic.mjs";
 import {ImpactMetaPageReport} from "@/components/ImpactMetaPageReport";
 import {ImpactInstagramReport} from "@/components/ImpactInstagramReport";
+import {ImpactEditorialDiagnosis} from "@/components/ImpactEditorialDiagnosis";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
  disabled:"Configuración de servidor pendiente",
@@ -34,6 +35,7 @@ export default async function Impacto(){
  const reconnect=["reconnect_required","reconnect_due","renewal_due","stored_unverified"].includes(state);
  return <Shell email={user.email||"Dirección"} section="Despierta Impacto IA">
   <div className="page-heading"><p className="kicker">PALABRAS QUE DESPIERTAN · INTELIGENCIA EDITORIAL</p><h1>Despierta <em>Impacto IA</em></h1><p>Lectura estadística independiente del sistema de publicación.</p><Link href="/integraciones">Volver a integraciones</Link></div>
+  <ImpactEditorialDiagnosis/>
   <section className="section-card meta-connect-section">
    <div className="section-card-header"><div><p className="kicker">YOUTUBE · CONEXIÓN OFICIAL</p><h2>Estado de la autorización</h2><p>{labels[state]||labels.unavailable}</p></div></div>
    <div className="meta-connect-redirect">
