@@ -3,7 +3,7 @@ import {timingSafeEqual} from "node:crypto";
 import {collectImpact} from "@/lib/impact/collector.mjs";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-export const maxDuration=60;
+export const maxDuration=180;
 const headers={"Cache-Control":"private,no-store"};
 export async function GET(request:NextRequest){
  const secret=process.env.CRON_SECRET||"",actual=request.headers.get("authorization")||"",expected="Bearer "+secret;
