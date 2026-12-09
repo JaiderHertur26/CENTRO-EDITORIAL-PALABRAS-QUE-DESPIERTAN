@@ -58,11 +58,17 @@ export async function metaImpactStatus(){
   return {state:g.expiresAt<=Date.now()+86400000?"reconnect_due":"stored_unverified",liveVerified:false};
  }catch{return {state:"unavailable",liveVerified:false};}
 }
-export async function readMetaPage(startDate:string,endDate:string){
+async function verifiedMetaClient(){
  const {db,c}=await context(),r=await record(db,c,true);
  if(!r)throw Error("META_VAULT_UNAVAILABLE");
  const g=openMetaGrant(r.envelope,metaImpactKey(),c,r.revision);
  if(!Number.isSafeInteger(g.expiresAt)||g.expiresAt<=Date.now())throw Error("META_RECONNECT_REQUIRED");
  await inspectMetaAuthorization(c,g.accessToken,fetch,Date.now(),g.expiresAt);
- return createMetaReadClient(c,g.accessToken).facebookPage(startDate,endDate);
+ return createMetaReadClient(c,g.accessToken);
+}
+export async function readMetaPage(startDate:string,endDate:string){
+ return (await verifiedMetaClient()).facebookPage(startDate,endDate);
+}
+export async function readMetaLatestInstagramReel(){
+ return (await verifiedMetaClient()).latestInstagramReel();
 }

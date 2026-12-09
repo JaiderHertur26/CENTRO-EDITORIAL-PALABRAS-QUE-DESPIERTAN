@@ -10,6 +10,7 @@ import {metaImpactStatus} from "@/lib/impact/meta-server";
 import {impactLockDiagnostic} from "@/lib/impact/lock-diagnostic-server";
 import {summarizeLocks} from "@/lib/impact/lock-diagnostic.mjs";
 import {ImpactMetaPageReport} from "@/components/ImpactMetaPageReport";
+import {ImpactInstagramReport} from "@/components/ImpactInstagramReport";
 export const dynamic="force-dynamic";
 const labels:Record<string,string>={
  disabled:"Configuración de servidor pendiente",
@@ -58,7 +59,7 @@ export default async function Impacto(){
     {metaStatus.state==="disabled"&&<p>Activación pendiente de una aplicación Meta independiente y configuración segura.</p>}
     {metaStatus.state==="not_connected"&&<form method="POST" action="/api/impacto/meta/connect"><button className="gold-button" type="submit">Autorizar lectura de Meta</button></form>}
     {["reconnect_required","reconnect_due","stored_unverified"].includes(metaStatus.state)&&<form method="POST" action="/api/impacto/meta/connect?mode=reconnect"><button className="muted-button" type="submit">Volver a autorizar Meta</button></form>}
-    {["reconnect_due","stored_unverified"].includes(metaStatus.state)&&<ImpactMetaPageReport/>}
+    {["reconnect_due","stored_unverified"].includes(metaStatus.state)&&<><ImpactMetaPageReport/><ImpactInstagramReport/></>}
     <p><strong>Acceso editorial a la bóveda Meta:</strong> {metaVault.authenticatedRead?(metaVault.state==="empty"?"Verificado; sin registros":"Verificado; registro existente"):"No confirmado"}. Esta comprobación no lee credenciales.</p>
    </div>
   </section>

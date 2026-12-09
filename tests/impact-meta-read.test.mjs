@@ -15,7 +15,7 @@ function fixture({granted=scopes,linked=config.instagramId,pageIdentity=config.p
   if(path==='me/permissions')body={data:granted.map(permission=>({permission,status:'granted'}))};
   else if(path===config.pageId)body={id:config.pageId,instagram_business_account:{id:linked,username:config.username},access_token:page};
   else if(path==='me')body={id:pageIdentity};
-  else if(path===config.instagramId+'/media')body={data:[{id:'333333',media_product_type:mediaType}]};
+  else if(path===config.instagramId+'/media')body={data:[{id:'333333',media_product_type:mediaType,timestamp:'2026-12-07T18:00:00+0000'}]};
   else if(path===config.pageId+'/videos')body={data:[{id:fbVideo}]};
   else if(path===config.pageId+'/insights')body={data:[{name:m,period:'day',values:[{end_time:'2026-12-07T08:00:00+0000',value:10}]}]};
   else if(path==='333333/insights')body=empty?{data:[]}:metric(m,m==='shares'?0:21);
@@ -55,4 +55,11 @@ test('one failed Facebook metric preserves other confirmed observations without 
  const p=await fixture({failPageMetric:true}).client.facebookPage('2026-12-01','2026-12-07');
  assert.equal(p.reports[0].observations[0].value,10);
  assert.equal(p.reports[1].status,'query_failed');assert.equal(p.reports[1].reason,'META_HTTP_400');assert.deepEqual(p.reports[1].observations,[]);
+});
+test('latest Instagram reel is verified, returns cumulative metrics and never joins organic learning',async()=>{
+ const r=await fixture().client.latestInstagramReel();
+ assert.equal(r.status,'reported');assert.equal(r.mediaId,'333333');assert.equal(r.metrics.views.value,21);assert.equal(r.metrics.shares.value,0);assert.equal(r.eligibleForVideoLearning,false);
+ const f=await fixture({mediaType:'FEED'}).client.latestInstagramReel();assert.equal(f.status,'no_reel');assert.deepEqual(f.metrics,{});
+ const e=await fixture({failMetric:true}).client.latestInstagramReel();assert.equal(e.status,'unavailable');assert.equal(e.metrics.views.value,null);
+ await assert.rejects(fixture({linked:'999999'}).client.latestInstagramReel(),/META_ASSET_MISMATCH/);
 });
